@@ -24,7 +24,9 @@ const lget = k => { try { return raw.get.call(ls, k); } catch (e) { return null;
 const lset = (k, v) => { try { raw.set.call(ls, k, v); } catch (e) {} };
 const ldel = k => { try { raw.del.call(ls, k); } catch (e) {} };
 const lkeys = () => { const a = []; try { for (let i = 0; i < ls.length; i++) a.push(ls.key(i)); } catch (e) {} return a; };
-const synced = k => typeof k === 'string' && k.indexOf(P) !== 0;
+// device-only keys (reading speed, audio sync, read-aloud position, last opened story) never go to the backend
+const LOCAL_ONLY = ['readMpc', 'readSync', 'shadow-', 'lastStory'];
+const synced = k => typeof k === 'string' && k.indexOf(P) !== 0 && !LOCAL_ONLY.some(x => k.indexOf(x) === 0);
 const jget = k => { try { return JSON.parse(lget(k) || 'null'); } catch (e) { return null; } };
 
 // localStorage string <-> JSON value stored in the backend
@@ -41,7 +43,8 @@ function dec(v) { return v === null || v === undefined ? null : typeof v === 'st
 //   signIn(email, pw) -> session        refresh(session) -> session
 //   signOut(session)                    resetPassword(email, redirect)
 //   updatePassword(session, pw)         fromLink(locationHash) -> session|null  (e-mail links)
-//   pull(session, cursor) -> {rows:[{key,value,deleted,clientTs}], cursor}
+//   changes(session, cursor) -> {rows:[{key,deleted,clientTs}], cursor}   (no values: tiny)
+//   values(session, keys) -> [{key,value}]                                (only rows that really changed)
 //   push(session, rows, keepalive)      rows: [{key,value,deleted,clientTs}]
 class AuthError extends Error { constructor(m, code, status) { super(m); this.code = code || ''; this.status = status || 0; } }
 
@@ -76,17 +79,26 @@ const ADAPTERS = {
         const s = { access: p.get('access_token'), refresh: p.get('refresh_token'), expires: Date.now() + (+p.get('expires_in') || 3600) * 1000, type: p.get('type') || '' };
         const u = await call('/auth/v1/user', { headers: H(s) }); s.uid = u.id; s.email = u.email; return s;
       },
-      async pull(s, cursor) {
+      async changes(s, cursor) {
         const rows = [];
         // start 10 s before the last cursor: a write that committed late is not missed (duplicates are harmless)
         let cur = cursor ? new Date(Date.parse(cursor) - 10000).toISOString() : '1970-01-01T00:00:00Z';
+        const from = cur;
         for (let page = 0; page < 50; page++) {
-          const j = await call('/rest/v1/user_kv?select=key,value,deleted,client_ts,updated_at&user_id=eq.' + s.uid +
-            '&updated_at=gte.' + encodeURIComponent(cur) + '&order=updated_at.asc,key.asc&limit=500&offset=' + page * 500, { headers: H(s) });
-          for (const r of j) { rows.push({ key: r.key, value: r.value, deleted: r.deleted, clientTs: +r.client_ts || 0 }); if (r.updated_at > cur) cur = r.updated_at; }
-          if (j.length < 500) break;
+          const j = await call('/rest/v1/user_kv?select=key,deleted,client_ts,updated_at&user_id=eq.' + s.uid +
+            '&updated_at=gte.' + encodeURIComponent(from) + '&order=updated_at.asc,key.asc&limit=1000&offset=' + page * 1000, { headers: H(s) });
+          for (const r of j) { rows.push({ key: r.key, deleted: r.deleted, clientTs: +r.client_ts || 0 }); if (r.updated_at > cur) cur = r.updated_at; }
+          if (j.length < 1000) break;
         }
         return { rows, cursor: cur };
+      },
+      async values(s, keys) {
+        const out = [];
+        for (let i = 0; i < keys.length; i += 40) {
+          const list = keys.slice(i, i + 40).map(k => '"' + k.replace(/["\\]/g, '\\$&') + '"').join(',');
+          out.push(...await call('/rest/v1/user_kv?select=key,value&user_id=eq.' + s.uid + '&key=in.(' + encodeURIComponent(list) + ')', { headers: H(s) }));
+        }
+        return out;
       },
       async push(s, rows, keepalive) {
         if (!rows.length) return;
@@ -145,6 +157,7 @@ const onLogin = /\/login\.html$/.test(location.pathname);
 
 let session = jget(K_SESSION);
 let meta = jget(K_META) || { uid: null, cursor: null, dirty: {} };
+meta.seen = meta.seen || {}; // key -> client_ts of the version this device already has
 const status = { busy: false, last: meta.last || 0, error: '' };
 const saveMeta = () => lset(K_META, JSON.stringify(meta));
 const saveSession = s => { session = s; if (s) lset(K_SESSION, JSON.stringify(s)); else ldel(K_SESSION); };
@@ -154,8 +167,8 @@ function wipeLocal() { for (const k of lkeys()) if (synced(k)) ldel(k); }
 // make the data on this device belong to uid (first login adopts data that has no owner yet)
 function adopt(uid) {
   if (meta.uid === uid) return;
-  if (meta.uid && meta.uid !== uid) { wipeLocal(); meta = { uid, cursor: null, dirty: {} }; }
-  else { meta = { uid, cursor: null, dirty: {} }; for (const k of lkeys()) if (synced(k)) meta.dirty[k] = 1; } // ts 1: older than any remote row
+  if (meta.uid && meta.uid !== uid) { wipeLocal(); meta = { uid, cursor: null, dirty: {}, seen: {} }; }
+  else { meta = { uid, cursor: null, dirty: {}, seen: {} }; for (const k of lkeys()) if (synced(k)) meta.dirty[k] = 1; } // ts 1: older than any remote row
   saveMeta();
 }
 
@@ -167,15 +180,18 @@ async function live() {
 }
 function expired() { saveSession(null); if (mode === 'cloud' && !onLogin && !helperFrame) location.replace(LOGIN + '?next=' + encodeURIComponent(location.href) + '&expired=1'); }
 
+const PUSH_DELAY = CFG.pushDelay || 20000, PULL_EVERY = CFG.pullEvery || 15 * 60000; // ms
 let timer = 0;
 function onWrite(k) {
   if (mode !== 'cloud' || !session || !synced(k) || applying) return;
   meta.dirty[k] = Date.now(); saveMeta();
-  clearTimeout(timer); timer = setTimeout(() => sync(), 1500); // always pull before pushing, so another device's change is merged, not overwritten
+  // wait until writing stops for a while: a whole review session becomes one upload
+  clearTimeout(timer); timer = setTimeout(() => sync(), PUSH_DELAY);
 }
 let applying = false;
-SP.setItem = function (k, v) { raw.set.call(this, k, v); if (this === ls) onWrite(String(k)); };
-SP.removeItem = function (k) { raw.del.call(this, k); if (this === ls) onWrite(String(k)); };
+// a write that does not change the stored value is ignored (pages re-save the same data on every open)
+SP.setItem = function (k, v) { const mine = this === ls, same = mine && raw.get.call(this, k) === String(v); raw.set.call(this, k, v); if (mine && !same) onWrite(String(k)); };
+SP.removeItem = function (k) { const mine = this === ls, had = mine && raw.get.call(this, k) !== null; raw.del.call(this, k); if (had) onWrite(String(k)); };
 
 async function push(keepalive) {
   if (mode !== 'cloud') return;
@@ -184,12 +200,12 @@ async function push(keepalive) {
   const snap = {}, rows = keys.map(k => { snap[k] = meta.dirty[k]; const v = lget(k); return { key: k, value: enc(v), deleted: v === null, clientTs: meta.dirty[k] }; });
   try {
     await adapter.push(s, rows, keepalive);
-    for (const k of keys) if (meta.dirty[k] === snap[k]) delete meta.dirty[k];
+    for (const k of keys) { meta.seen[k] = snap[k]; if (meta.dirty[k] === snap[k]) delete meta.dirty[k]; }
     status.error = ''; status.last = meta.last = Date.now(); saveMeta(); emit('deule-status', info());
   } catch (e) { status.error = e.code === 'offline' ? 'offline' : e.message; if (e.status === 401) expired(); emit('deule-status', info()); }
 }
 
-let pulling = null, lastPull = 0;
+let pulling = null;
 function sync() {
   if (mode !== 'cloud' || helperFrame) return Promise.resolve();
   if (pulling) return pulling;
@@ -197,19 +213,25 @@ function sync() {
     status.busy = true; emit('deule-status', info());
     try {
       const s = await live(); if (!s) return;
-      const { rows, cursor } = await adapter.pull(s, meta.cursor);
+      const { rows: all, cursor } = await adapter.changes(s, meta.cursor);
+      // only rows this device does not have yet (its own uploads come back here and are skipped)
+      const rows = all.filter(r => synced(r.key) && meta.seen[r.key] !== r.clientTs);
+      const need = rows.filter(r => !r.deleted).map(r => r.key);
+      const vals = {}; if (need.length) for (const v of await adapter.values(s, need)) vals[v.key] = v.value;
       const changed = []; applying = true;
       try {
         for (const r of rows) {
           const cur = lget(r.key), dirtyTs = meta.dirty[r.key];
-          const rv = r.deleted ? null : r.value;
+          const rv = r.deleted ? null : (r.key in vals ? vals[r.key] : null);
+          if (!r.deleted && !(r.key in vals)) continue; // vanished between the two requests
           let next;
           if (dirtyTs) { next = merge(r.key, cur, rv, dirtyTs, r.clientTs); meta.dirty[r.key] = Date.now(); }
           else next = dec(rv);
+          meta.seen[r.key] = r.clientTs;
           if (next !== cur) { if (next === null) ldel(r.key); else lset(r.key, next); changed.push(r.key); }
         }
       } finally { applying = false; }
-      meta.cursor = cursor; lastPull = Date.now(); saveMeta();
+      meta.cursor = cursor; meta.lastPull = Date.now(); saveMeta();
       if (changed.length) emit('deule-sync', { changed });
       await push();
       status.error = status.error === 'offline' ? '' : status.error;
@@ -229,10 +251,12 @@ if (mode === 'cloud' && !onLogin && !helperFrame) {
   if (!session) { location.replace(LOGIN + '?next=' + encodeURIComponent(location.href)); }
   else {
     adopt(session.uid);
-    sync();
+    // opening pages does not hit the backend each time: check for other devices' changes at most every 15 min
+    const stale = () => Date.now() - (meta.lastPull || 0) > PULL_EVERY;
+    if (stale()) sync(); else if (Object.keys(meta.dirty).length) { timer = setTimeout(() => sync(), PUSH_DELAY); }
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') { clearTimeout(timer); if (Object.keys(meta.dirty).length) sync(); }
-      else if (Date.now() - lastPull > 30000) sync();
+      else if (stale()) sync();
     });
     window.addEventListener('online', () => sync());
     // changes not uploaded when the page closes stay marked and go up (after a pull) on the next visit
