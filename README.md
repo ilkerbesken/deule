@@ -43,6 +43,13 @@ Then open <http://localhost:8000>. The service worker and app install need `loca
 
 Backend settings live in `config.js`. It holds only a public (publishable) Supabase key; user data is protected by row-level security. Leave the key empty and the app runs without sign-in, keeping all data on the device. To use your own backend, put in the URL and key of your own Supabase project.
 
+## License
+
+- **Code:** [MIT License](LICENSE)
+- **Story content** (texts, translations, grammar notes, vocabulary and exercises): [CC BY-NC-SA 4.0](LICENSE-CONTENT)
+
+You are free to reuse the code for any purpose. The stories may be shared and adapted for non-commercial use, with credit and under the same license.
+
 ## Contributing
 
 Bug reports, translation fixes and suggestions are welcome. Please open an issue first for larger changes.
