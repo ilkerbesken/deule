@@ -4,6 +4,18 @@
 
 🌐 **Live app:** <https://ilkerbesken.github.io/deule/>
 
+## Why Deule?
+
+Grammar sticks best when you meet it in context. Deule pairs each grammar topic with short, everyday stories (neighbours, school, work, family, life between two cultures) written at B2 level. You read the story, tap any word you don't know, and see its meaning in your own language right away, without leaving the page. Each story then walks you through the grammar point it uses, the key vocabulary and a set of exercises.
+
+Words you save go into a personal word list with spaced-repetition review, so new vocabulary comes back exactly when you are about to forget it. Everything runs in the browser, works offline once loaded, and can be installed on a phone like a native app.
+
+Deule is aimed at:
+
+- learners preparing for B2 exams or working through a B2 course
+- speakers of **Turkish, English, Spanish or Russian** who want explanations in their own language
+- anyone who prefers reading real stories to drilling isolated sentences
+
 ## Features
 
 - **Short B2 stories**, each focused on one grammar topic (e.g. word order, word formation, connectors)
