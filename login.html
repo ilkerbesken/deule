@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deule – Giriş</title>
+<meta name="claude:search" content="Sign-in page of Deule, a German B2 reading app: log in with e-mail and password, create an account or reset a forgotten password. Each account keeps its own word list, review cards and streak. Login screen, account page.">
+<meta name="theme-color" content="#1f8a5b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Deule">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600&family=Inter:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+<script src="config.js"></script>
+<script src="cloud.js"></script>
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6f7f3,#121614);--paper:light-dark(#fff,#1a201d);--ink:light-dark(#1d2320,#e7ece8);
+  --muted:light-dark(#5d6862,#9aa69f);--line:light-dark(#dde3dc,#2c3531);--accent:light-dark(#1f8a5b,#5fd19a);
+  --deep:light-dark(#145c3d,#0d2a1e);--on-deep:#fff;--hl:light-dark(#ffe788,#5b4d12);--err:light-dark(#9c3412,#ffb59b);
+  --f-text:"Literata",Georgia,serif;--f-ui:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;background:var(--deep);color:var(--ink);font:16px/1.55 var(--f-ui);display:flex;flex-direction:column;
+  padding:max(32px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+main{max-width:440px;width:100%;margin:auto;display:flex;flex-direction:column;gap:20px}
+.brand{display:flex;align-items:center;gap:14px;color:var(--on-deep)}
+.brand img{width:56px;height:56px;border-radius:14px}
+.brand h1{font:600 clamp(32px,8vw,44px)/1.05 var(--f-text);margin:0}
+.brand h1 span{background:var(--hl);color:#1d2320;padding:0 .12em;border-radius:4px}
+.brand p{margin:2px 0 0;opacity:.85;font-size:15px}
+.box{background:var(--paper);border-radius:18px;padding:22px 18px;display:flex;flex-direction:column;gap:14px}
+.box h2{font:600 22px/1.2 var(--f-text);margin:0}
+.box p{margin:0;color:var(--muted);font-size:14px}
+label{display:flex;flex-direction:column;gap:6px;font:600 14px var(--f-ui)}
+input{font:16px var(--f-ui);min-height:48px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg);color:var(--ink);width:100%}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pw{position:relative}.pw input{padding-inline-end:84px}
+.pw button{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--accent);font:600 13px var(--f-ui);min-height:40px;padding:0 10px;cursor:pointer}
+.btn{min-height:50px;border:0;border-radius:12px;background:var(--accent);color:var(--paper);font:600 16px var(--f-ui);cursor:pointer;width:100%}
+.btn[disabled]{opacity:.6;cursor:wait}
+.links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px}
+.links button{border:0;background:none;color:var(--accent);font:600 14px var(--f-ui);min-height:44px;padding:0;cursor:pointer}
+.msg{font-size:14px;border-radius:10px;padding:10px 12px;margin:0}
+.msg.err{background:light-dark(#fbe3dc,#3a1f17);color:var(--err)}
+.msg.ok{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--ink)}
+.langs{display:flex;gap:6px;justify-content:center}
+.langs button{border:0;background:rgba(255,255,255,.14);color:var(--on-deep);border-radius:999px;font:600 12px var(--f-ui);min-height:36px;min-width:44px;cursor:pointer}
+.langs button[aria-pressed=true]{background:#fff;color:#145c3d}
+.note{color:var(--on-deep);opacity:.8;font-size:13px;text-align:center;margin:0}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><img src="icon-192.png" alt=""><div><h1>D<span>eule</span></h1><p id="tag"></p></div></div>
+
+  <form class="box" id="f" novalidate>
+    <h2 id="h"></h2>
+    <p id="p" hidden></p>
+    <label id="l-email"><span id="t-email"></span><input id="email" type="email" autocomplete="email" inputmode="email" required></label>
+    <label id="l-pw"><span id="t-pw"></span><span class="pw"><input id="pw" type="password" autocomplete="current-password" minlength="6" required><button type="button" id="eye"></button></span></label>
+    <p class="msg" id="msg" role="alert" hidden></p>
+    <button class="btn" id="go" type="submit"></button>
+    <div class="links"><button type="button" id="a1"></button><button type="button" id="a2"></button></div>
+  </form>
+
+  <div class="langs" id="langs"></div>
+  <p class="note" id="local" hidden></p>
+</main>
+
+<script>
+{
+const T={
+ tr:{tag:'Hikâyelerle Almanca',in:'Giriş yap',inP:'Kelimelerin, tekrar kartların ve serin hesabında saklanır; her cihazda aynı.',up:'Hesap oluştur',upP:'Bir e-posta ve en az 6 karakterlik bir şifre seç. Bu cihazdaki kelimelerin hesabına taşınır.',
+  forgot:'Şifremi unuttum',forgotP:'E-posta adresini yaz; şifreni yenilemen için bir bağlantı gönderelim.',send:'Bağlantı gönder',newpw:'Yeni şifre',newpwP:'Hesabın için yeni bir şifre seç.',save:'Şifreyi kaydet',
+  email:'E-posta',pw:'Şifre',show:'Göster',hide:'Gizle',toUp:'Hesabın yok mu? Oluştur',toIn:'Hesabın var mı? Giriş yap',back:'Girişe dön',wait:'Bekle…',
+  sent:'E-postana bir bağlantı gönderdik. Bağlantıya tıkla, sonra buradan giriş yap.',confirm:'Neredeyse tamam: e-postana gelen bağlantıya tıklayarak hesabını onayla. Sonra buraya dön ve giriş yap.',
+  saved:'Şifren değişti.',expired:'Oturumun sona erdi, lütfen yeniden giriş yap.',
+  e:{bad:'E-posta ya da şifre yanlış.',email:'Geçerli bir e-posta adresi yaz.',pw:'Şifre en az 6 karakter olmalı.',exists:'Bu e-postayla zaten bir hesap var. Giriş yap ya da şifreni yenile.',unconfirmed:'E-postan henüz onaylanmadı. Gelen kutundaki bağlantıya tıkla.',offline:'İnternet bağlantısı yok. Bağlanınca tekrar dene.',rate:'Çok fazla deneme oldu. Birkaç dakika sonra tekrar dene.',link:'Bağlantı geçersiz ya da süresi dolmuş. Yeni bir bağlantı iste.',other:'Bir şeyler ters gitti: '},
+  local:'Bu önizlemede giriş kapalı; uygulama verileri yalnızca bu cihazda tutuyor. Giriş, uygulama kendi adresinde açıldığında çalışır.',open:'Uygulamayı aç'},
+ en:{tag:'German with stories',in:'Sign in',inP:'Your words, review cards and streak are kept in your account, the same on every device.',up:'Create account',upP:'Choose an e-mail and a password of at least 6 characters. The words on this device move into your account.',
+  forgot:'Forgot password',forgotP:'Enter your e-mail and we will send you a link to reset your password.',send:'Send link',newpw:'New password',newpwP:'Choose a new password for your account.',save:'Save password',
+  email:'E-mail',pw:'Password',show:'Show',hide:'Hide',toUp:'No account? Create one',toIn:'Have an account? Sign in',back:'Back to sign in',wait:'Please wait…',
+  sent:'We sent a link to your e-mail. Click it, then sign in here.',confirm:'Almost done: confirm your account with the link we sent to your e-mail, then come back and sign in.',
+  saved:'Your password was changed.',expired:'Your session ended. Please sign in again.',
+  e:{bad:'Wrong e-mail or password.',email:'Enter a valid e-mail address.',pw:'The password needs at least 6 characters.',exists:'There is already an account with this e-mail. Sign in or reset your password.',unconfirmed:'Your e-mail is not confirmed yet. Click the link in your inbox.',offline:'No internet connection. Try again when you are online.',rate:'Too many attempts. Try again in a few minutes.',link:'This link is invalid or has expired. Ask for a new one.',other:'Something went wrong: '},
+  local:'Sign-in is off in this preview; the app keeps data on this device only. Sign-in works when the app runs at its own address.',open:'Open the app'},
+ es:{tag:'Alemán con historias',in:'Iniciar sesión',inP:'Tus palabras, tarjetas y racha se guardan en tu cuenta, igual en todos tus dispositivos.',up:'Crear cuenta',upP:'Elige un correo y una contraseña de al menos 6 caracteres. Las palabras de este dispositivo pasan a tu cuenta.',
+  forgot:'Olvidé mi contraseña',forgotP:'Escribe tu correo y te enviaremos un enlace para restablecer la contraseña.',send:'Enviar enlace',newpw:'Nueva contraseña',newpwP:'Elige una nueva contraseña para tu cuenta.',save:'Guardar contraseña',
+  email:'Correo',pw:'Contraseña',show:'Mostrar',hide:'Ocultar',toUp:'¿No tienes cuenta? Créala',toIn:'¿Ya tienes cuenta? Inicia sesión',back:'Volver',wait:'Espera…',
+  sent:'Te enviamos un enlace por correo. Haz clic en él y luego inicia sesión aquí.',confirm:'Casi listo: confirma tu cuenta con el enlace que te enviamos por correo y luego vuelve para iniciar sesión.',
+  saved:'Tu contraseña se cambió.',expired:'Tu sesión terminó. Vuelve a iniciar sesión.',
+  e:{bad:'Correo o contraseña incorrectos.',email:'Escribe un correo válido.',pw:'La contraseña necesita al menos 6 caracteres.',exists:'Ya existe una cuenta con este correo. Inicia sesión o restablece la contraseña.',unconfirmed:'Tu correo aún no está confirmado. Haz clic en el enlace de tu bandeja de entrada.',offline:'Sin conexión a internet. Inténtalo cuando estés en línea.',rate:'Demasiados intentos. Inténtalo en unos minutos.',link:'El enlace no es válido o ha caducado. Pide uno nuevo.',other:'Algo salió mal: '},
+  local:'En esta vista previa el inicio de sesión está desactivado; la app guarda los datos solo en este dispositivo. Funciona cuando la app se abre en su propia dirección.',open:'Abrir la app'},
+ ru:{tag:'Немецкий по рассказам',in:'Войти',inP:'Твои слова, карточки и серия хранятся в аккаунте и одинаковы на всех устройствах.',up:'Создать аккаунт',upP:'Укажи e-mail и пароль не короче 6 символов. Слова с этого устройства перейдут в аккаунт.',
+  forgot:'Забыл пароль',forgotP:'Введи e-mail, и мы пришлём ссылку для смены пароля.',send:'Отправить ссылку',newpw:'Новый пароль',newpwP:'Выбери новый пароль для аккаунта.',save:'Сохранить пароль',
+  email:'E-mail',pw:'Пароль',show:'Показать',hide:'Скрыть',toUp:'Нет аккаунта? Создать',toIn:'Уже есть аккаунт? Войти',back:'Назад ко входу',wait:'Подожди…',
+  sent:'Мы отправили ссылку на твой e-mail. Перейди по ней, затем войди здесь.',confirm:'Почти готово: подтверди аккаунт по ссылке из письма, затем вернись и войди.',
+  saved:'Пароль изменён.',expired:'Сеанс закончился. Войди снова.',
+  e:{bad:'Неверный e-mail или пароль.',email:'Введи правильный e-mail.',pw:'Пароль должен быть не короче 6 символов.',exists:'Аккаунт с этим e-mail уже есть. Войди или смени пароль.',unconfirmed:'E-mail ещё не подтверждён. Перейди по ссылке из письма.',offline:'Нет подключения к интернету. Попробуй, когда будешь онлайн.',rate:'Слишком много попыток. Попробуй через несколько минут.',link:'Ссылка недействительна или устарела. Запроси новую.',other:'Что-то пошло не так: '},
+  local:'В этом предпросмотре вход отключён; данные хранятся только на этом устройстве. Вход работает, когда приложение открыто по своему адресу.',open:'Открыть приложение'}
+};
+const LANGS=['tr','en','es','ru'];
+const $=id=>document.getElementById(id);
+let L=(()=>{try{return localStorage.getItem('lang')}catch(e){return null}})();
+if(!LANGS.includes(L)){const n=(navigator.language||'tr').slice(0,2);L=LANGS.includes(n)?n:'tr'}
+const C=window.DeuleCloud;
+const qs=new URLSearchParams(location.search);
+// only go back to a page of this app
+const next=(()=>{const n=qs.get('next');if(n)try{const u=new URL(n,location.href);if(u.origin===location.origin&&u.href.indexOf(C.BASE)===0&&!/login\.html/.test(u.pathname))return u.href}catch(e){}return C.BASE+'index.html'})();
+let view='in',busy=false,note=qs.get('expired')?['ok','expired']:null;
+
+function render(){
+  const t=T[L];document.documentElement.lang=L;document.title='Deule – '+t.in;
+  $('tag').textContent=t.tag;
+  const V={in:[t.in,t.inP,t.in,t.forgot,t.toUp],up:[t.up,t.upP,t.up,t.toIn,''],forgot:[t.forgot,t.forgotP,t.send,t.back,''],newpw:[t.newpw,t.newpwP,t.save,'','']}[view];
+  $('h').textContent=V[0];$('p').textContent=V[1];$('p').hidden=!V[1];$('go').textContent=busy?t.wait:V[2];$('go').disabled=busy;
+  $('a1').textContent=V[3];$('a1').hidden=!V[3];$('a2').textContent=V[4];$('a2').hidden=!V[4];
+  $('t-email').textContent=t.email;$('t-pw').textContent=view==='newpw'?t.newpw:t.pw;
+  $('l-email').hidden=view==='newpw';$('l-pw').hidden=view==='forgot';
+  $('pw').autocomplete=view==='in'?'current-password':'new-password';
+  $('eye').textContent=$('pw').type==='password'?t.show:t.hide;
+  const m=$('msg');if(note){m.hidden=false;m.className='msg '+note[0];m.textContent=note[0]==='err'&&note[2]!==undefined?t.e.other+note[2]:(note[0]==='err'?t.e[note[1]]:t[note[1]])}else m.hidden=true;
+  $('langs').innerHTML=LANGS.map(l=>`<button type="button" data-l="${l}" aria-pressed="${l===L}" lang="${l}">${l.toUpperCase()}</button>`).join('');
+  $('langs').querySelectorAll('button').forEach(b=>b.onclick=()=>{L=b.dataset.l;try{localStorage.setItem('lang',L)}catch(e){}render()});
+}
+function go(v){view=v;note=null;render();(v==='newpw'?$('pw'):$('email')).focus()}
+// map backend errors to a short sentence
+function fail(e){
+  const c=String(e&&e.code||''),m=String(e&&e.message||'').toLowerCase();let k=null;
+  if(c==='offline')k='offline';
+  else if(c==='invalid_credentials'||/invalid login/.test(m))k='bad';
+  else if(c==='email_not_confirmed'||/not confirmed/.test(m))k='unconfirmed';
+  else if(c==='user_already_exists'||c==='email_exists'||/already registered|already exists/.test(m))k='exists';
+  else if(c==='weak_password'||/password should be/.test(m))k='pw';
+  else if(c==='email_address_invalid'||c==='validation_failed'&&/email/.test(m))k='email';
+  else if(/rate|too many/.test(c+m)||e.status===429)k='rate';
+  else if(c==='link'||c==='otp_expired'||c==='access_denied')k='link';
+  note=k?['err',k]:['err','other',e&&e.message||''];
+}
+$('eye').onclick=()=>{$('pw').type=$('pw').type==='password'?'text':'password';render()};
+$('a1').onclick=()=>go(view==='in'?'forgot':'in');
+$('a2').onclick=()=>go('up');
+$('f').addEventListener('submit',async ev=>{
+  ev.preventDefault();if(busy)return;
+  const email=$('email').value.trim(),pw=$('pw').value;
+  if(view!=='newpw'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){note=['err','email'];render();$('email').focus();return}
+  if(view!=='forgot'&&pw.length<6){note=['err','pw'];render();$('pw').focus();return}
+  busy=true;note=null;render();
+  try{
+    if(view==='in'){await C.signIn(email,pw);location.replace(next);return}
+    if(view==='up'){const r=await C.signUp(email,pw);if(r.session){location.replace(next);return}view='in';note=['ok','confirm']}
+    else if(view==='forgot'){await C.resetPassword(email);view='in';note=['ok','sent']}
+    else if(view==='newpw'){await C.updatePassword(pw);location.replace(next);return}
+  }catch(e){fail(e)}
+  busy=false;render();
+});
+
+async function boot(){
+  render();
+  if(C.mode!=='cloud'){ // no backend here: the app works locally, nothing to sign in to
+    $('f').hidden=true;const n=$('local');n.hidden=false;n.textContent=T[L].local+' ';
+    const a=document.createElement('a');a.href=C.BASE+'index.html';a.textContent=T[L].open;a.style.color='inherit';n.append(a);return}
+  // links from e-mails (confirm sign-up, reset password) come back with the session in the hash
+  if(/access_token|error_description/.test(location.hash)){
+    const h=location.hash;history.replaceState(null,'',location.pathname+location.search);
+    busy=true;render();
+    try{const type=await C.fromLink(h);busy=false;if(type==='recovery'){go('newpw');return}location.replace(next);return}
+    catch(e){busy=false;fail(e);render();return}
+  }
+  if(C.info().uid){location.replace(next);return}
+  $('email').focus();
+}
+boot();
+}
+</script>
+</body>
+</html>

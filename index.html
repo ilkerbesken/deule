@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="config.js"></script>
+<script src="cloud.js"></script>
+<title>Deule – Deutsch lernen mit Geschichten</title>
+<meta name="claude:search" content="Home screen of Deule, a German B2 reading app with an owl mascot: pick the language for word translations (Turkish, English, Spanish, Russian), then browse short stories grouped into collapsible chapters and open one to read with tap-to-translate. Words underlined in the stories come back as spaced-repetition flashcards after 1, 3, 7, 14 and 30 days, with a daily streak counter and the last seven days shown as ticks. A settings tab changes the language and explains how to install the app on a phone or computer. Graded reader, language learning PWA.">
+<meta name="theme-color" content="#1f8a5b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Deule">
+<meta name="application-name" content="Deule">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600&family=Inter:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600&family=Inter:wght@400;500;600&display=swap"></noscript>
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6f7f3,#121614);--paper:light-dark(#fff,#1a201d);--ink:light-dark(#1d2320,#e7ece8);
+  --muted:light-dark(#5d6862,#9aa69f);--line:light-dark(#dde3dc,#2c3531);--accent:light-dark(#1f8a5b,#5fd19a);
+  --deep:light-dark(#145c3d,#0d2a1e);--on-deep:#fff;--hl:light-dark(#ffe788,#5b4d12);--hl-ink:light-dark(#1d2320,#fff4c4);
+  --f-text:"Literata",Georgia,serif;--f-ui:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f-ui);overflow-x:clip}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* start screen */
+#start{min-height:100dvh;display:flex;flex-direction:column;background:var(--deep);color:var(--on-deep);
+  padding:max(40px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+#start .in{max-width:560px;width:100%;margin:auto;display:flex;flex-direction:column;gap:22px}
+#start h1{font:600 clamp(36px,9vw,52px)/1.05 var(--f-text);margin:0}
+#start h1 span{background:var(--hl);color:#1d2320;padding:0 .12em;border-radius:4px}
+#start p{margin:0;font-size:17px;opacity:.9}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pick button{background:#fff;color:#1d2320;border:0;border-radius:14px;padding:18px 16px;text-align:start;cursor:pointer;min-height:96px;
+  display:flex;flex-direction:column;justify-content:space-between;gap:8px;transition:transform .12s}
+.pick button:hover{transform:translateY(-2px)}
+.pick b{font:600 22px/1.1 var(--f-text)}
+.pick small{font-size:13px;color:#5d6862}
+.pick i{font-style:normal;font:600 12px var(--f-ui);color:#1f8a5b;letter-spacing:.04em}
+#start .hint{font-size:13px;opacity:.75}
+
+/* app shell */
+#app{min-height:100dvh;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header.top{background:var(--deep);color:var(--on-deep);
+  padding:max(22px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 22px max(16px,env(safe-area-inset-left))}
+header.top .in,.wrap{max-width:720px;margin:0 auto}
+header.top h1{font:600 clamp(30px,7vw,42px)/1.05 var(--f-text);margin:0}
+header.top p{margin:6px 0 0;opacity:.85;font-size:15px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border:0;color:inherit;border-radius:999px;
+  padding:6px 12px;font:600 13px var(--f-ui);margin-top:12px;cursor:pointer;min-height:36px}
+.wrap{padding:18px max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left))}
+
+.cont{display:flex;align-items:center;gap:14px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;
+  text-decoration:none;color:inherit;margin-bottom:18px}
+.cont .ar{margin-inline-start:auto;font-size:22px;color:var(--accent)}
+.cont small{display:block;color:var(--accent);font-weight:600;font-size:13px}
+.cont b{font:600 18px/1.25 var(--f-text)}
+
+.acc{display:grid;gap:10px}
+details.kap{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+details.kap summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto 24px;align-items:center;gap:10px;padding:14px 16px;min-height:64px}
+details.kap summary::-webkit-details-marker{display:none}
+details.kap summary:hover{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.kh small{display:block;color:var(--accent);font:600 12px var(--f-ui)}
+.kh b{display:block;font:600 19px/1.25 var(--f-text)}
+.kn{font:600 12px var(--f-ui);color:var(--muted);background:var(--bg);border-radius:999px;padding:3px 9px}
+.chev{width:24px;height:24px;color:var(--muted);transition:transform .2s}
+details[open] .chev{transform:rotate(180deg)}
+ul.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+ul.list li+li{border-top:1px solid var(--line)}
+ul.list a{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 14px;color:inherit;text-decoration:none;min-height:64px}
+ul.list a:hover{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.mod{width:44px;height:44px;border-radius:10px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);
+  display:grid;place-items:center;font:600 13px var(--f-ui);line-height:1.1;text-align:center}
+.t b{display:block;font:600 17px/1.3 var(--f-text)}
+.t small{display:block;color:var(--muted);font-size:13px;line-height:1.35}
+.badge{font:600 11px var(--f-ui);border-radius:999px;padding:3px 8px;white-space:nowrap}
+.badge.ok{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.badge.tr{background:var(--hl);color:var(--hl-ink)}
+li.only-tr .t b{color:var(--muted)}
+.note{color:var(--muted);font-size:14px;margin:14px 2px 0}
+
+/* settings */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.card h2{font:600 19px/1.2 var(--f-text);margin:0 0 4px}
+.card p{margin:0 0 12px;color:var(--muted);font-size:14px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.seg button{border:1px solid var(--line);background:var(--bg);border-radius:10px;min-height:56px;cursor:pointer;padding:6px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.seg button b{font:600 15px var(--f-ui)}
+.seg button small{font-size:11px;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.seg button[aria-pressed=true] small{color:inherit;opacity:.85}
+.inst{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.inst li{font-size:14px;line-height:1.5}
+.inst b{display:block;font-size:14px}
+.wtxt{margin-top:12px}.wtxt summary{cursor:pointer;font-weight:600;color:var(--accent);min-height:44px;display:flex;align-items:center}.wtxt p{margin:4px 0 8px}
+#wtext{width:100%;box-sizing:border-box;font:12px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:8px;background:var(--bg);color:var(--ink)}
+.wbtns{display:flex;flex-wrap:wrap;gap:8px}.wbtns .btn{flex:1 1 140px}
+.status{font-size:13px;color:var(--accent);font-weight:600;margin-top:10px}
+
+/* review */
+.due{display:flex;align-items:center;gap:14px;width:100%;background:var(--deep);color:var(--on-deep);border:0;border-radius:14px;padding:16px;
+  text-align:start;cursor:pointer;margin-bottom:12px;min-height:72px}
+.due .n{font:600 34px/1 var(--f-text);background:var(--hl);color:#1d2320;border-radius:10px;min-width:56px;padding:8px 10px;text-align:center}
+.due b{display:block;font-size:16px}.due small{display:block;opacity:.8;font-size:13px}
+.due.quiet{background:var(--paper);color:var(--ink);border:1px solid var(--line)}
+.due.quiet .n{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.due .ar{margin-inline-start:auto;font-size:22px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.stats div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.stats b{display:block;font:600 26px/1.1 var(--f-text);color:var(--accent)}.stats span{font-size:12px;color:var(--muted)}
+.boxes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:4px 0 12px}
+.boxes div{border-radius:10px;background:var(--bg);border:1px solid var(--line);padding:8px 4px;text-align:center;font-size:12px;color:var(--muted)}
+.boxes b{display:block;font:600 18px var(--f-ui);color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:12px;border:0;cursor:pointer;
+  font:600 16px var(--f-ui);background:var(--accent);color:var(--paper);width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.alt{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.fc{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px 18px;min-height:300px;display:flex;flex-direction:column;gap:14px}
+.fc .prog{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.fc .bar{height:4px;background:var(--line);border-radius:4px;overflow:hidden}.fc .bar i{display:block;height:100%;background:var(--accent)}
+.fc .word{font:600 clamp(30px,8vw,40px)/1.1 var(--f-text);margin:6px 0 0}
+.fc .sent{font:17px/1.6 var(--f-text);margin:0}
+.fc .sent mark{background:var(--hl);color:var(--hl-ink);padding:0 3px;border-radius:3px}
+.fc .back{border-top:1px dashed var(--line);padding-top:14px}
+.fc .gl{font:600 20px/1.35 var(--f-ui);margin:0}
+.fc .src{font-size:13px;color:var(--muted);margin:6px 0 0}
+.fc .fb{font-size:12px;color:var(--muted);margin:4px 0 0}
+.fc .acts{margin-top:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fc .acts .hard{background:light-dark(#fbe3dc,#3a1f17);color:light-dark(#9c3412,#ffb59b)}
+.fc .acts small{display:block;font-weight:500;font-size:11px;opacity:.8}
+.fc .acts button{flex-direction:column;gap:0}
+.empty{text-align:center;color:var(--muted);padding:28px 12px}
+.empty b{display:block;color:var(--ink);font:600 20px var(--f-text);margin-bottom:6px}
+.tb{position:relative}.tb em{position:absolute;top:6px;inset-inline-start:calc(50% + 6px);font:600 10px var(--f-ui);font-style:normal;background:var(--hl);color:#1d2320;border-radius:999px;padding:1px 6px}
+
+/* streak */
+.streak{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 14px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.streak .fl{grid-row:span 2;width:52px;height:52px;border-radius:12px;display:grid;place-items:center;background:light-dark(#fff1dc,#3a2a12);color:light-dark(#d4562a,#ffa25c)}
+.streak.off .fl{background:var(--bg);color:var(--muted)}
+.streak .fl svg{width:28px;height:28px}
+.streak b{font:600 18px/1.2 var(--f-text)}
+.streak small{display:block;color:var(--muted);font-size:13px;line-height:1.35}
+.wk{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:6px}
+.wk span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--muted)}
+.wk i{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:600}
+.wk .on i{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.wk .now i{border-color:var(--accent)}
+
+/* gap exercises */
+.fc .task{font:600 13px var(--f-ui);color:var(--accent);margin:0}
+.fc .hint{font-size:14px;color:var(--muted);margin:0}
+.fc .sent .gap{display:inline-block;min-width:4em;border-bottom:2px solid var(--accent);color:transparent}
+.fc .sent .ok{background:color-mix(in srgb,var(--accent) 20%,transparent);border-radius:3px;padding:0 3px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font:500 16px var(--f-text);min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.chips.ans{min-height:56px;padding:6px;border:2px dashed var(--line);border-radius:12px}
+.chips.ans button{background:var(--paper);border-color:var(--accent)}
+.opts{display:grid;gap:8px}
+.opts button{font:500 17px var(--f-text);min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);cursor:pointer;text-align:start;padding:8px 14px}
+.opts button.right{background:color-mix(in srgb,var(--accent) 22%,transparent);border-color:var(--accent)}
+.opts button.wrong{background:light-dark(#fbe3dc,#3a1f17);border-color:light-dark(#d4562a,#ff8a5c)}
+.res{font:600 15px var(--f-ui);margin:0}.res.good{color:var(--accent)}.res.bad{color:light-dark(#9c3412,#ffb59b)}
+.res span{display:block;font:400 16px var(--f-text);color:var(--ink);margin-top:4px}
+
+/* bottom tabs */
+nav.tabs{position:fixed;inset-inline:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);display:flex;justify-content:center;
+  padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabs button{flex:0 1 200px;border:0;background:none;min-height:60px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font:600 12px var(--f-ui);color:var(--muted)}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button[aria-selected=true]{color:var(--accent)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="start" hidden>
+  <div class="in">
+    <h1>D<span>eule</span></h1>
+    <p id="s-lead">Kelime anlamları hangi dilde olsun? · In which language should word meanings appear?</p>
+    <div class="pick" id="pick"></div>
+    <p class="hint" id="s-hint">Ayarlar'dan istediğin zaman değiştirebilirsin. · You can change it any time in Settings.</p>
+  </div>
+</section>
+
+<div id="app" hidden>
+  <header class="top"><div class="in">
+    <h1 id="h-title">Deule</h1>
+    <p id="h-sub"></p>
+    <button type="button" class="chip" id="langchip"></button>
+  </div></header>
+
+  <main class="wrap" id="v-list" role="tabpanel" aria-labelledby="tab-list">
+    <button type="button" class="due" id="duebox" hidden></button>
+    <div class="streak" id="streak" hidden></div>
+    <a class="cont" id="cont" hidden></a>
+    <div id="list"></div>
+    <p class="note" id="trnote" hidden></p>
+  </main>
+
+  <main class="wrap" id="v-rev" role="tabpanel" aria-labelledby="tab-rev" hidden>
+    <div id="rev"></div>
+  </main>
+
+  <main class="wrap" id="v-set" role="tabpanel" aria-labelledby="tab-set" hidden>
+    <div class="card" id="acct" hidden>
+      <h2 id="acct-h"></h2>
+      <p id="acct-p"></p>
+      <div class="status" id="acct-s" aria-live="polite"></div>
+      <div class="wbtns" style="margin-top:12px"><button type="button" class="btn alt" id="acct-sync"></button><button type="button" class="btn alt" id="acct-out"></button></div>
+    </div>
+    <div class="card">
+      <h2 id="set-lang-h"></h2>
+      <p id="set-lang-p"></p>
+      <div class="seg" id="seg"></div>
+    </div>
+    <div class="card">
+      <h2 id="set-words-h"></h2>
+      <p id="set-words-p"></p>
+      <div class="wbtns"><button type="button" class="btn" id="wexp"></button><button type="button" class="btn alt" id="wimp"></button></div>
+      <input type="file" id="wfile" accept=".js,.json,.txt,text/javascript,application/json" hidden>
+      <div class="status" id="wstat" aria-live="polite" hidden></div>
+      <details class="wtxt"><summary id="wtxt-s"></summary><p id="wtxt-p"></p>
+        <textarea id="wtext" rows="5" spellcheck="false" autocomplete="off"></textarea>
+        <div class="wbtns"><button type="button" class="btn alt" id="wcopy"></button><button type="button" class="btn alt" id="wpaste"></button></div></details>
+    </div>
+    <div class="card">
+      <h2 id="set-inst-h"></h2>
+      <p id="set-inst-p"></p>
+      <ul class="inst" id="inst"></ul>
+      <div class="status" id="inststat" hidden></div>
+    </div>
+    <div class="card">
+      <h2 id="set-about-h"></h2>
+      <p id="set-about-p" style="margin:0"></p>
+    </div>
+  </main>
+
+  <nav class="tabs" role="tablist">
+    <button type="button" role="tab" id="tab-list" aria-selected="true" aria-controls="v-list">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>
+      <span id="tl-list"></span></button>
+    <button type="button" role="tab" id="tab-rev" class="tb" aria-selected="false" aria-controls="v-rev">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>
+      <span id="tl-rev"></span><em id="revbadge" hidden></em></button>
+    <button type="button" role="tab" id="tab-set" aria-selected="false" aria-controls="v-set">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      <span id="tl-set"></span></button>
+  </nav>
+</div>
+
+<script src="stories.js"></script>
+<script src="srs.js"></script>
+<script>
+{
+const LANGS=['tr','en','es','ru'];
+const NAMES={tr:'Türkçe',en:'English',es:'Español',ru:'Русский'};
+const KAP={1:'Heimat',2:'Sprache und Kommunikation',3:'Arbeit und Beruf',4:'Gesellschaft',5:'Wissenschaft',
+  6:'Kultur',7:'Alltag und Beruf',8:'Geschichte',9:'Gefühle',10:'Zukunft'};
+const UI={
+ tr:{tOrder:'Kelimeleri doğru sıraya diz',tChoice:'Boşluğa hangi kelime gelir?',tRecall:'Boşluğu aklından tamamla, sonra kontrol et',check:'Kontrol et',undo:'Geri al',right:'Doğru!',wrongIs:'Doğrusu:',mineOk:'Benimki de doğru',goOn:'Devam',hintL:'İpucu: ',stGaps:'boşluk',
+   streakN:'{n} günlük seri',streak0:'Henüz seri yok',sToday:'Bugünkü tekrar yapıldı ({n} kart). Yarın da gel!',sKeep:'Bugün en az bir kart tekrar et, seri bozulmasın.',sStart:'Bugün bir kart tekrar ederek seriye başla.',best:'En uzun: {n} gün',
+   rev:'Tekrar',dueN:'alıştırma bugün tekrar bekliyor',dueGo:'Dokun ve başla',dueNone:'Bugünlük tekrar bitti',dueNext:'Sonraki tekrar: {d}',
+   dueEmpty:'Tekrar kartların burada birikecek',dueEmptyS:'Hikâyede bir kelimenin altını çiz, ertesi gün kart olarak karşına çıkar.',
+   stDue:'bugün',stAll:'kelime',stLearned:'öğrenildi',boxesH:'Kutular',boxesP:'Bildiğin kelime bir sonraki kutuya geçer ve daha seyrek gelir. Zorlandığın kelime ilk kutuya döner.',
+   days:'{n} gün',start:'Tekrara başla',practice:'Serbest tekrar (takvim değişmez)',showA:'Anlamını göster',knew:'Biliyordum',hard:'Zorlandım',
+   inD:'{n} gün sonra',fromStory:'Hikâye: {t}',fb:'Bu hikâye henüz çevrilmedi; anlam Türkçe.',doneH:'Bitti!',doneP:'{n} kartı tekrar ettin.',back:'Tekrar ekranına dön',
+   noCards:'Henüz kart yok',noCardsP:'Hikâyelerde kelimeye dokunup „Altını çiz“e bastığın her kelime burada tekrar kartı olur.',today:'bugün',tomorrow:'yarın',freeH:'Serbest tekrar',
+   pickSmall:'Kelime anlamları Türkçe',list:'Hikâyeler',set:'Ayarlar',sub:'Almanca B2 · {n} hikâye',kap:'Kapitel',
+   cont:'Kaldığın yerden devam et',ok:'TR',onlyTr:'',note:'',lang:'Dil: Türkçe',
+   langH:'Kelime anlamlarının dili',langP:'Hikâyelerde kelimeye dokununca açılan anlam, gramer açıklamaları ve alıştırmalar bu dilde görünür.',
+   instH:'Uygulamayı yükle',instP:'Sayfayı ana ekrana eklersen ayrı bir uygulama gibi açılır ve internetsiz de çalışır.',
+   inst:[['iPhone / iPad','Safari\'de Paylaş düğmesine (kare ve ok) dokun, sonra „Ana Ekrana Ekle“yi seç.'],['Android','Chrome menüsünde (⋮) „Uygulamayı yükle“ ya da „Ana ekrana ekle“ye dokun.'],['Windows','Edge ya da Chrome\'da adres çubuğundaki yükleme simgesine tıkla (ya da menü → Uygulamalar → Yükle).']],
+   installed:'Uygulama olarak açık.',aboutH:'Hakkında',about:'B2 düzeyinde, her biri bir dilbilgisi ya da kelime konusuna odaklanan kısa Almanca hikâyeler. Şu an {n} hikâye var; {m} tanesi dört dilde.'},
+ en:{tOrder:'Put the words in the right order',tChoice:'Which word fills the gap?',tRecall:'Fill the gap in your head, then check',check:'Check',undo:'Undo',right:'Correct!',wrongIs:'Correct answer:',mineOk:'Mine is also correct',goOn:'Continue',hintL:'Hint: ',stGaps:'gaps',
+   streakN:'Day streak: {n}',streak0:'No streak yet',sToday:'Today’s review is done ({n} cards). Come back tomorrow!',sKeep:'Review at least one card today to keep your streak.',sStart:'Review one card today to start a streak.',best:'Best: {n}',
+   rev:'Review',dueN:'items are waiting for review today',dueGo:'Tap to start',dueNone:'Today’s review is done',dueNext:'Next review: {d}',
+   dueEmpty:'Your review cards will collect here',dueEmptyS:'Underline a word in a story and it comes back as a card the next day.',
+   stDue:'today',stAll:'words',stLearned:'learned',boxesH:'Boxes',boxesP:'A word you knew moves to the next box and comes back less often. A word you found hard goes back to the first box.',
+   days:'{n} d',start:'Start review',practice:'Free practice (schedule unchanged)',showA:'Show meaning',knew:'I knew it',hard:'It was hard',
+   inD:'in {n} days',fromStory:'Story: {t}',fb:'This story isn’t translated yet; the meaning is in Turkish.',doneH:'Done!',doneP:'You reviewed {n} cards.',back:'Back to review',
+   noCards:'No cards yet',noCardsP:'Every word you tap in a story and mark with “Underline” becomes a review card here.',today:'today',tomorrow:'tomorrow',freeH:'Free practice',
+   pickSmall:'Word meanings in English',list:'Stories',set:'Settings',sub:'German B2 · {n} stories',kap:'Chapter',
+   cont:'Continue where you left off',ok:'EN',onlyTr:'TR only',note:'Stories marked “TR only” are not translated into English yet. You can still open them; their glosses and explanations are in Turkish.',lang:'Language: English',
+   langH:'Language for word meanings',langP:'Word glosses, grammar explanations and exercises in the stories appear in this language.',
+   instH:'Install the app',instP:'Add the page to your home screen: it opens like its own app and also works offline.',
+   inst:[['iPhone / iPad','In Safari, tap Share (the square with an arrow), then “Add to Home Screen”.'],['Android','In Chrome, open the menu (⋮) and tap “Install app” or “Add to Home screen”.'],['Windows','In Edge or Chrome, click the install icon in the address bar (or menu → Apps → Install).']],
+   installed:'Running as an installed app.',aboutH:'About',about:'Short German stories at B2 level, each focused on one grammar or vocabulary topic. There are {n} stories so far; {m} of them in all four languages.'},
+ es:{tOrder:'Ordena las palabras',tChoice:'¿Qué palabra va en el hueco?',tRecall:'Completa el hueco mentalmente y comprueba',check:'Comprobar',undo:'Deshacer',right:'¡Correcto!',wrongIs:'Respuesta correcta:',mineOk:'La mía también es correcta',goOn:'Seguir',hintL:'Pista: ',stGaps:'huecos',
+   streakN:'Días seguidos: {n}',streak0:'Aún no hay racha',sToday:'Repaso de hoy hecho ({n} tarjetas). ¡Vuelve mañana!',sKeep:'Repasa al menos una tarjeta hoy para no perder la racha.',sStart:'Repasa una tarjeta hoy para empezar una racha.',best:'Récord: {n}',
+   rev:'Repaso',dueN:'ejercicios esperan repaso hoy',dueGo:'Toca para empezar',dueNone:'Repaso de hoy terminado',dueNext:'Próximo repaso: {d}',
+   dueEmpty:'Aquí se juntarán tus tarjetas',dueEmptyS:'Subraya una palabra en una historia y al día siguiente vuelve como tarjeta.',
+   stDue:'hoy',stAll:'palabras',stLearned:'aprendidas',boxesH:'Cajas',boxesP:'Si sabías la palabra, pasa a la siguiente caja y vuelve con menos frecuencia. Si te costó, vuelve a la primera caja.',
+   days:'{n} d',start:'Empezar repaso',practice:'Práctica libre (sin cambiar fechas)',showA:'Ver significado',knew:'La sabía',hard:'Me costó',
+   inD:'en {n} días',fromStory:'Historia: {t}',fb:'Esta historia aún no está traducida; el significado está en turco.',doneH:'¡Listo!',doneP:'Has repasado {n} tarjetas.',back:'Volver al repaso',
+   noCards:'Aún no hay tarjetas',noCardsP:'Cada palabra que tocas en una historia y marcas con “Subrayar” se convierte aquí en una tarjeta.',today:'hoy',tomorrow:'mañana',freeH:'Práctica libre',
+   pickSmall:'Significados en español',list:'Historias',set:'Ajustes',sub:'Alemán B2 · {n} historias',kap:'Capítulo',
+   cont:'Seguir donde lo dejaste',ok:'ES',onlyTr:'Solo TR',note:'Las historias marcadas “Solo TR” aún no están traducidas al español. Puedes abrirlas igualmente; las traducciones y explicaciones están en turco.',lang:'Idioma: español',
+   langH:'Idioma de los significados',langP:'Las traducciones de palabras, la gramática y los ejercicios de las historias aparecen en este idioma.',
+   instH:'Instalar la app',instP:'Añade la página a tu pantalla de inicio: se abre como una app propia y funciona sin conexión.',
+   inst:[['iPhone / iPad','En Safari, toca Compartir (el cuadrado con flecha) y luego “Añadir a pantalla de inicio”.'],['Android','En Chrome, abre el menú (⋮) y toca “Instalar app” o “Añadir a pantalla de inicio”.'],['Windows','En Edge o Chrome, haz clic en el icono de instalar de la barra de direcciones (o menú → Aplicaciones → Instalar).']],
+   installed:'Abierta como app instalada.',aboutH:'Acerca de',about:'Historias cortas en alemán de nivel B2, cada una centrada en un tema de gramática o vocabulario. Hay {n} historias; {m} en los cuatro idiomas.'},
+ ru:{tOrder:'Расставьте слова в правильном порядке',tChoice:'Какое слово подходит в пропуск?',tRecall:'Заполните пропуск мысленно, затем проверьте',check:'Проверить',undo:'Отменить',right:'Верно!',wrongIs:'Правильно:',mineOk:'Мой вариант тоже верный',goOn:'Дальше',hintL:'Подсказка: ',stGaps:'пропусков',
+   streakN:'Дней подряд: {n}',streak0:'Серии пока нет',sToday:'Сегодня повторено (карточек: {n}). Возвращайтесь завтра!',sKeep:'Повторите сегодня хотя бы одну карточку, чтобы не прервать серию.',sStart:'Повторите одну карточку сегодня, чтобы начать серию.',best:'Рекорд: {n}',
+   rev:'Повтор',dueN:'заданий ждут повторения сегодня',dueGo:'Нажмите, чтобы начать',dueNone:'На сегодня всё повторено',dueNext:'Следующий повтор: {d}',
+   dueEmpty:'Здесь будут ваши карточки',dueEmptyS:'Подчеркните слово в рассказе, и на следующий день оно вернётся карточкой.',
+   stDue:'сегодня',stAll:'слов',stLearned:'выучено',boxesH:'Ящики',boxesP:'Знакомое слово переходит в следующий ящик и появляется реже. Трудное слово возвращается в первый ящик.',
+   days:'{n} дн.',start:'Начать повтор',practice:'Свободная практика (без изменения графика)',showA:'Показать значение',knew:'Знал(а)',hard:'Было трудно',
+   inD:'через {n} дн.',fromStory:'Рассказ: {t}',fb:'Этот рассказ ещё не переведён; значение на турецком.',doneH:'Готово!',doneP:'Повторено карточек: {n}.',back:'Назад к повтору',
+   noCards:'Карточек пока нет',noCardsP:'Каждое слово, которое вы отметите в рассказе кнопкой «Подчеркнуть», станет здесь карточкой.',today:'сегодня',tomorrow:'завтра',freeH:'Свободная практика',
+   pickSmall:'Значения слов по-русски',list:'Рассказы',set:'Настройки',sub:'Немецкий B2 · рассказов: {n}',kap:'Глава',
+   cont:'Продолжить чтение',ok:'RU',onlyTr:'Только TR',note:'Рассказы с пометкой «Только TR» пока не переведены на русский. Их можно открыть; переводы и объяснения в них на турецком.',lang:'Язык: русский',
+   langH:'Язык значений слов',langP:'Переводы слов, грамматика и упражнения в рассказах показываются на этом языке.',
+   instH:'Установить приложение',instP:'Добавьте страницу на главный экран: она откроется как отдельное приложение и будет работать без интернета.',
+   inst:[['iPhone / iPad','В Safari нажмите «Поделиться» (квадрат со стрелкой), затем «На экран „Домой“».'],['Android','В Chrome откройте меню (⋮) и нажмите «Установить приложение» или «Добавить на главный экран».'],['Windows','В Edge или Chrome нажмите значок установки в адресной строке (или меню → Приложения → Установить).']],
+   installed:'Открыто как установленное приложение.',aboutH:'О приложении',about:'Короткие рассказы на немецком уровня B2, каждый посвящён одной теме грамматики или лексики. Сейчас рассказов: {n}; на всех четырёх языках: {m}.'}
+};
+const S=window.STORIES||[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let L=get('lang'); if(!LANGS.includes(L)) L=null;
+let memLang=null; // fallback if storage is blocked
+
+function fill(s,o){return s.replace(/\{(\w)\}/g,(_,k)=>o[k])}
+
+function renderStart(){
+  $('pick').innerHTML=LANGS.map(l=>`<button type="button" data-l="${l}" lang="${l}"><i>${l.toUpperCase()}</i><b>${NAMES[l]}</b><small>${esc(UI[l].pickSmall)}</small></button>`).join('');
+  $('pick').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{setLang(b.dataset.l);show()}));
+}
+
+function setLang(l){L=l;memLang=l;put('lang',l)}
+
+function renderApp(){
+  const u=UI[L], n=S.length, m=S.filter(s=>s.langs.includes(L)).length;
+  document.documentElement.lang=L;
+  $('h-sub').textContent=fill(u.sub,{n});
+  $('langchip').textContent=NAMES[L]+' ▾';
+  $('langchip').setAttribute('aria-label',u.lang);
+  $('tl-list').textContent=u.list; $('tl-set').textContent=u.set; $('tl-rev').textContent=u.rev;
+  renderDue(); if(!$('v-rev').hidden){ if(sess) renderCard(); else renderRev(); }
+
+  // continue card
+  const last=get('lastStory'), ls=S.find(s=>s.file===last);
+  if(ls){const c=$('cont');c.hidden=false;c.href=ls.file;
+    c.innerHTML=`<div><small>${esc(u.cont)}</small><b lang="de">${esc(ls.title)}</b></div><span class="ar" aria-hidden="true">→</span>`}
+
+  // grouped list
+  const by={}; S.forEach(s=>(by[s.k]=by[s.k]||[]).push(s));
+  const chev='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  $('list').className='acc';
+  $('list').innerHTML=Object.keys(by).sort((a,b)=>a-b).map(k=>`
+    <details class="kap" data-k="${k}"><summary>
+      <span class="kh"><small lang="de">${esc(u.kap)} ${k}</small><b lang="de">${esc(KAP[k]||'')}</b></span>
+      <span class="kn">${by[k].length}</span>${chev}</summary>
+    <ul class="list">${by[k].sort((a,b)=>a.m-b.m||a.title.localeCompare(b.title)).map(s=>{
+      const ok=s.langs.includes(L);
+      return `<li class="${ok?'':'only-tr'}"><a href="${esc(s.file)}" data-f="${esc(s.file)}">
+        <span class="mod" aria-hidden="true">M${s.m}</span>
+        <span class="t"><b lang="de">${esc(s.title)}</b><small lang="de">Modul ${s.m}${s.topic?' · '+esc(s.topic):''}</small></span>
+        ${ok?(L==='tr'?'':`<span class="badge ok">${esc(u.ok)}</span>`):`<span class="badge tr">${esc(u.onlyTr)}</span>`}</a></li>`}).join('')}</ul></details>`).join('');
+  $('list').querySelectorAll('a[data-f]').forEach(a=>a.addEventListener('click',()=>put('lastStory',a.dataset.f)));
+  const nt=$('trnote'); nt.hidden=L==='tr'||m===n; nt.textContent=u.note;
+
+  // settings
+  $('set-lang-h').textContent=u.langH; $('set-lang-p').textContent=u.langP;
+  $('seg').innerHTML=LANGS.map(l=>`<button type="button" data-l="${l}" lang="${l}" aria-pressed="${l===L}"><b>${l.toUpperCase()}</b><small>${NAMES[l]}</small></button>`).join('');
+  $('seg').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{setLang(b.dataset.l);renderApp()}));
+  $('set-inst-h').textContent=u.instH; $('set-inst-p').textContent=u.instP;
+  $('inst').innerHTML=u.inst.map(([h,t])=>`<li><b>${esc(h)}</b>${esc(t)}</li>`).join('');
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  $('inststat').hidden=!standalone; $('inststat').textContent=u.installed;
+  $('set-about-h').textContent=u.aboutH; $('set-about-p').textContent=fill(u.about,{n,m});
+  wordsCard();
+  acctCard();
+}
+
+// --- move "my words" between devices: export as kelimeler.js, import and merge (user request 2026-12-20) ---
+const WUI={
+ tr:{h:'Kelimelerimi taşı',p:'Altını çizdiğin kelimeler bu cihazda saklanıyor ({n} kelime, {s} hikâye). Dışa aktarınca kelimeler.json dosyası İndirilenler klasörüne kaydedilir; bilgisayarda bir hikâyenin „Dosyadan yükle“ düğmesiyle yükleyebilir ya da başka bir cihazda buradan içe aktarabilirsin. İçe aktarınca listeler birleşir, hiçbir kelime silinmez.',
+  exp:'Dışa aktar',imp:'İçe aktar',impOk:'{n} yeni kelime eklendi ({s} hikâye). Tekrar kartları güncelleniyor…',impDone:'{n} yeni kelime eklendi. Tekrar kartları hazır.',impNone:'Dosyadaki kelimelerin hepsi zaten burada.',bad:'Bu dosya okunamadı. kelimeler.json ya da kelimeler.js dosyasını seç.',none:'Henüz altını çizdiğin kelime yok.',copied:'İndirme açılamadı; dosya içeriği panoya kopyalandı.',expOk:'kelimeler.json kaydedildi ({n} kelime): İndirilenler (Download) klasörüne bak. Bulamazsan aşağıdaki „Dosya olmadan taşı“yı kullan.',ts:'Dosya olmadan taşı',tp:'Kopyala: kelimelerin metin olarak panoya alınır; kendine mesaj ya da e-posta olarak gönderebilirsin. Diğer cihazda metni bu kutuya yapıştır ve „Yapıştırılanı içe aktar“a bas.',copy:'Kopyala',paste:'Yapıştırılanı içe aktar',copyOk:'Kopyalandı ({n} kelime). Metin kutuda da duruyor.',copyNo:'Otomatik kopyalanamadı; kutudaki metni seçip kopyala.',noSave:'Claude uygulaması bu sayfanın dosya kaydetmesine izin vermiyor. Kelimelerin aşağıdaki kutuya kondu: „Kopyala“ ile al.',busy:'Bir kaydetme penceresi zaten açık; birazdan tekrar dene.',hostNo:'Bu uygulama dosya kaydedemiyor. Sayfayı tarayıcıda (Chrome) aç ya da aşağıdaki „Kopyala“yı kullan.'},
+ en:{h:'Move my words',p:'The words you underline are stored on this device ({n} words, {s} stories). Export saves a kelimeler.json file to your Downloads: load it on your computer with a story’s „Load from file“ button, or import it here on another device. Importing merges the lists; no word is deleted.',
+  exp:'Export',imp:'Import',impOk:'{n} new words added ({s} stories). Updating review cards…',impDone:'{n} new words added. Review cards are ready.',impNone:'All words in the file are already here.',bad:'This file could not be read. Choose a kelimeler.json or kelimeler.js file.',none:'You have not underlined any words yet.',copied:'The download could not open; the file content was copied to the clipboard.',expOk:'kelimeler.json saved ({n} words): look in your Download folder. If you cannot find it, use „Move without a file“ below.',ts:'Move without a file',tp:'Copy puts your words on the clipboard as text; send it to yourself as a message or email. On the other device, paste the text into this box and press „Import pasted text“.',copy:'Copy',paste:'Import pasted text',copyOk:'Copied ({n} words). The text is also in the box.',copyNo:'Could not copy automatically; select the text in the box and copy it.',noSave:'The Claude app does not let this page save files. Your words are in the box below: take them with „Copy“.',busy:'A save prompt is already open; try again in a moment.',hostNo:'This app cannot save files. Open the page in a browser (Chrome) or use „Copy“ below.'},
+ es:{h:'Mover mis palabras',p:'Las palabras que subrayas se guardan en este dispositivo ({n} palabras, {s} historias). Al exportar se guarda el archivo kelimeler.json en Descargas: cárgalo en el ordenador con el botón „Cargar de archivo“ de una historia o impórtalo aquí en otro dispositivo. Al importar, las listas se unen y no se borra ninguna palabra.',
+  exp:'Exportar',imp:'Importar',impOk:'{n} palabras nuevas añadidas ({s} historias). Actualizando las tarjetas…',impDone:'{n} palabras nuevas añadidas. Las tarjetas están listas.',impNone:'Todas las palabras del archivo ya están aquí.',bad:'No se pudo leer este archivo. Elige un archivo kelimeler.json o kelimeler.js.',none:'Aún no has subrayado ninguna palabra.',copied:'No se pudo abrir la descarga; el contenido se copió al portapapeles.',expOk:'kelimeler.json guardado ({n} palabras): mira en la carpeta Descargas (Download). Si no lo encuentras, usa „Mover sin archivo“ más abajo.',ts:'Mover sin archivo',tp:'Copiar pone tus palabras en el portapapeles como texto; envíatelo por mensaje o correo. En el otro dispositivo, pega el texto en este cuadro y pulsa „Importar texto pegado“.',copy:'Copiar',paste:'Importar texto pegado',copyOk:'Copiado ({n} palabras). El texto también está en el cuadro.',copyNo:'No se pudo copiar automáticamente; selecciona el texto del cuadro y cópialo.',noSave:'La app de Claude no permite que esta página guarde archivos. Tus palabras están en el cuadro de abajo: cópialas con „Copiar“.',busy:'Ya hay una ventana de guardado abierta; inténtalo de nuevo en un momento.',hostNo:'Esta app no puede guardar archivos. Abre la página en un navegador (Chrome) o usa „Copiar“ abajo.'},
+ ru:{h:'Перенести мои слова',p:'Подчёркнутые слова хранятся на этом устройстве ({n} слов, рассказов: {s}). При экспорте файл kelimeler.json сохраняется в «Загрузки»: на компьютере загрузи его кнопкой „Загрузить из файла“ в любом рассказе или импортируй здесь на другом устройстве. При импорте списки объединяются, ни одно слово не удаляется.',
+  exp:'Экспорт',imp:'Импорт',impOk:'Добавлено новых слов: {n} (рассказов: {s}). Обновляю карточки…',impDone:'Добавлено новых слов: {n}. Карточки готовы.',impNone:'Все слова из файла уже здесь.',bad:'Не удалось прочитать файл. Выбери файл kelimeler.json или kelimeler.js.',none:'Ты ещё не подчеркнул ни одного слова.',copied:'Не удалось начать загрузку; содержимое файла скопировано в буфер обмена.',expOk:'kelimeler.json сохранён (слов: {n}): смотри папку «Загрузки» (Download). Если не найдёшь, используй „Перенести без файла“ ниже.',ts:'Перенести без файла',tp:'«Копировать» помещает слова в буфер обмена в виде текста; отправь его себе сообщением или письмом. На другом устройстве вставь текст в это поле и нажми „Импортировать вставленный текст“.',copy:'Копировать',paste:'Импортировать вставленный текст',copyOk:'Скопировано (слов: {n}). Текст также есть в поле.',copyNo:'Не удалось скопировать автоматически; выдели текст в поле и скопируй.',noSave:'Приложение Claude не разрешает этой странице сохранять файлы. Слова в поле ниже: скопируй их кнопкой „Копировать“.',busy:'Окно сохранения уже открыто; попробуй чуть позже.',hostNo:'Это приложение не может сохранять файлы. Открой страницу в браузере (Chrome) или используй „Копировать“ ниже.'}};
+const W={
+  read(k){try{const v=JSON.parse(localStorage.getItem(k)||'null');return Array.isArray(v)?{t:0,m:v}:v}catch(e){return null}},
+  all(){const o={};try{for(let k=0;k<localStorage.length;k++){const key=localStorage.key(k);if(key&&key.indexOf('marks-')===0){const v=W.read(key);if(v&&(v.m||[]).length)o[key.slice(6)]=v}}}catch(e){}return o},
+  count(o){let n=0;for(const s in o)n+=(o[s].m||[]).length;return n},
+  text(o){return '// Benim kelimelerim (tüm hikâyeler). Bu dosyayı hikâye sayfalarıyla aynı klasörde (hikayeler) tut.\nwindow.KELIMELER = '+JSON.stringify({stories:o},null,1)+';\n'},
+  parse(t){const o=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));if(!o||typeof o.stories!=='object')throw 0;return o.stories},
+  /* union by word position; marks from the file that are already here are kept as they are */
+  merge(src){let added=0;const touched=[];
+    for(const s in src){const inc=(src[s]&&src[s].m)||[];if(!inc.length)continue;
+      const cur=W.read('marks-'+s)||{t:0,m:[]},have=new Set((cur.m||[]).map(m=>m.i));let a=0;
+      for(const m of inc){if(m&&typeof m.i==='number'&&!have.has(m.i)){cur.m.push({i:m.i,word:m.word,gloss:m.gloss||''});have.add(m.i);a++}}
+      if(a){cur.m.sort((x,y)=>x.i-y.i);cur.t=Date.now();put('marks-'+s,JSON.stringify(cur));added+=a;touched.push(s)}}
+    return {added,touched}}
+};
+/* inside Claude the file goes through the downloads capability; elsewhere share sheet or a normal download */
+let WDL=null,WDLP=null;try{if(window.claude&&window.claude.use)WDLP=window.claude.use('downloads').then(d=>{WDL=d}).catch(()=>{})}catch(e){}
+function wordsCard(){const w=WUI[L]||WUI.tr,o=W.all();
+  $('set-words-h').textContent=w.h;$('set-words-p').textContent=fill(w.p,{n:W.count(o),s:Object.keys(o).length});
+  $('wexp').textContent=w.exp;$('wimp').textContent=w.imp;
+  $('wtxt-s').textContent=w.ts;$('wtxt-p').textContent=w.tp;$('wcopy').textContent=w.copy;$('wpaste').textContent=w.paste}
+function wsay(s){const e=$('wstat');e.hidden=!s;e.textContent=s||''}
+$('wexp').addEventListener('click',async()=>{const w=WUI[L]||WUI.tr,o=W.all(),n=W.count(o);if(!n){wsay(w.none);return}
+  const txt=W.text(o),file=new File([txt],'kelimeler.js',{type:'text/javascript'});
+  if(!WDL&&WDLP)await Promise.race([WDLP,new Promise(r=>setTimeout(r,3000))]);
+  /* the Claude viewer only saves allowlisted types (.js is not one): the same data goes out as kelimeler.json, which story pages and this page import too */
+  if(WDL){try{await WDL.save({filename:'kelimeler.json',data:JSON.stringify({stories:o},null,1)});wsay(fill(w.expOk,{n}));return}
+    catch(e){const c=e&&e.code;if(c==='declined')return;if(c==='rate_limited'){wsay(w.busy);return}
+      $('wtext').value=txt;document.querySelector('.wtxt').open=true;wsay(c==='host_unavailable'?w.hostNo:w.noSave);return}}
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'kelimeler.js'});wsay(fill(w.expOk,{n}));return}}catch(e){if(e&&e.name==='AbortError')return}
+  if(window.claude){wsay(w.noSave);$('wtext').value=txt;document.querySelector('.wtxt').open=true;return} /* inside Claude a plain download link does nothing: say so instead of claiming success */
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='kelimeler.js';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);wsay(fill(w.expOk,{n}))}
+  catch(e){try{await navigator.clipboard.writeText(txt);wsay(w.copied)}catch(_){wsay(w.bad)}}});
+$('wimp').addEventListener('click',()=>$('wfile').click());
+$('wfile').addEventListener('change',async()=>{const f=$('wfile').files[0];$('wfile').value='';if(!f)return;await importText(await f.text())});
+
+$('wcopy').addEventListener('click',async()=>{const w=WUI[L]||WUI.tr,o=W.all(),n=W.count(o);if(!n){wsay(w.none);return}
+  const txt=W.text(o);$('wtext').value=txt;
+  try{await navigator.clipboard.writeText(txt);wsay(fill(w.copyOk,{n}))}catch(e){$('wtext').select();try{document.execCommand('copy')?wsay(fill(w.copyOk,{n})):wsay(w.copyNo)}catch(_){wsay(w.copyNo)}}});
+$('wpaste').addEventListener('click',async()=>{let s=$('wtext').value.trim();
+  if(!s){try{s=(await navigator.clipboard.readText()).trim();$('wtext').value=s}catch(e){}}
+  await importText(s)});
+async function importText(s){const w=WUI[L]||WUI.tr;let src;try{src=W.parse(s)}catch(e){wsay(w.bad);return}
+  const r=W.merge(src);wordsCard();
+  if(!r.added){wsay(w.impNone);return}
+  wsay(fill(w.impOk,{n:r.added,s:r.touched.length}));
+  await syncCards(r.touched);wsay(fill(w.impDone,{n:r.added}));renderApp()}
+/* review cards need the sentence around each word, so each changed story is opened once in a hidden frame; it only turns marks into cards */
+async function syncCards(list){const files={};(window.STORIES||[]).forEach(s=>{const id=s.file.replace(/^geschichten\/K\d+M\d+-/,'').replace(/\.html$/,'');files[id]=s.file});
+  for(const s of list){const f=files[s];if(!f)continue;
+    await new Promise(res=>{const fr=document.createElement('iframe');fr.name='import-sync';fr.style.cssText='position:absolute;width:1px;height:1px;left:-9999px;border:0';fr.src=f;
+      const done=()=>{clearTimeout(to);setTimeout(()=>{fr.remove();res()},400)};const to=setTimeout(done,8000);fr.onload=done;document.body.appendChild(fr)})}}
+
+function tab(which){
+  for(const v of ['list','rev','set']){$('v-'+v).hidden=v!==which;$('tab-'+v).setAttribute('aria-selected',v===which)}
+  if(which==='rev'&&!sess)renderRev();
+  scrollTo(0,0);
+}
+
+/* --- gap exercises (from opened stories) --- */
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function renderGap(c,tot){
+  const u=UI[L],G=sess.g||(sess.g={picked:[],pool:null,done:false,ok:false,pick:null});
+  const toks=c.ans.split(/\s+/);
+  if(c.kind==='order'&&!G.pool){let p=shuffle(toks.map((t,i)=>({t,i})));if(p.every((x,i)=>x.i===i)&&p.length>1)p.reverse();G.pool=p}
+  if(c.kind==='choice'&&!G.opts)G.opts=shuffle([c.ans].concat(c.opts||[]));
+  const s=c.sent||'',before=esc(s.slice(0,c.at)),after=esc(s.slice(c.at+c.len));
+  const filled=G.done||(c.kind==='recall'&&sess.shown);
+  const sent=before+(filled?`<span class="ok">${esc(c.ans)}</span>`:`<span class="gap">${esc(c.ans)}</span>`)+after;
+  const hint=(c.hint||{})[L]||(c.hint||{}).tr||'';
+  const task=c.kind==='order'?u.tOrder:c.kind==='choice'?u.tChoice:u.tRecall;
+  let body='';
+  if(c.kind==='order'){
+    const ans=G.picked.map((x,k)=>`<button type="button" data-k="${k}" lang="de">${esc(x.t)}</button>`).join('');
+    const pool=G.pool.filter(x=>!G.picked.includes(x)).map(x=>`<button type="button" data-p="${x.i}" lang="de">${esc(x.t)}</button>`).join('');
+    body=G.done?'':`<div class="chips ans" id="ans">${ans}</div><div class="chips" id="pool">${pool}</div>`;
+    if(!G.done)body+=`<div class="acts"><button type="button" class="btn alt" id="undo">${esc(u.undo)}</button><button type="button" class="btn" id="chk" ${G.picked.length===toks.length?'':'disabled'}>${esc(u.check)}</button></div>`;
+  }else if(c.kind==='choice'){
+    body=`<div class="opts">${G.opts.map(o=>{const cl=G.done?(o===c.ans?'right':o===G.pick?'wrong':''):'';return `<button type="button" class="${cl}" data-o="${esc(o)}" lang="de" ${G.done?'disabled':''}>${esc(o)}</button>`}).join('')}</div>`;
+  }
+  let res='',acts='';
+  if(c.kind==='recall'){
+    acts=sess.shown?`<div class="acts"><button type="button" class="btn hard" id="hard">${esc(u.hard)}</button><button type="button" class="btn" id="knew">${esc(u.knew)}</button></div>`
+      :`<div class="acts" style="grid-template-columns:1fr"><button type="button" class="btn" id="showa">${esc(u.showA)}</button></div>`;
+  }else if(G.done){
+    if(G.ok){res=`<p class="res good">${esc(u.right)}</p>`;acts=`<div class="acts" style="grid-template-columns:1fr"><button type="button" class="btn" id="knew">${esc(u.goOn)}</button></div>`}
+    else{const mine=c.kind==='order'?G.picked.map(x=>x.t).join(' '):G.pick;
+      res=`<p class="res bad">${esc(u.wrongIs)}<span lang="de">${esc(c.ans)}</span></p>`;
+      acts=c.kind==='order'?`<div class="acts"><button type="button" class="btn hard" id="hard">${esc(u.hard)}</button><button type="button" class="btn alt" id="knew">${esc(u.mineOk)}</button></div>`
+        :`<div class="acts" style="grid-template-columns:1fr"><button type="button" class="btn" id="hard">${esc(u.goOn)}</button></div>`}
+  }
+  $('rev').innerHTML=`<div class="fc">
+    <div class="prog"><span>${sess.free?esc(u.freeH)+' · ':''}${sess.k+1} / ${tot}</span><span lang="de">${esc(c.title||'')}</span></div>
+    <div class="bar"><i style="width:${Math.round(sess.k/tot*100)}%"></i></div>
+    <p class="task">${esc(task)}</p>
+    <p class="sent" lang="de">${sent}</p>
+    ${hint?`<p class="hint">${esc(u.hintL)}<span lang="${(c.hint||{})[L]?L:'tr'}">${esc(hint)}</span></p>`:''}
+    ${body}${res}${acts}</div>`;
+  const next=knew=>{if(!sess.free)SRS.answer(c.id,knew);else SRS.practice();sess.n++;sess.k++;sess.shown=false;sess.g=null;renderCard()};
+  $('knew')?.addEventListener('click',()=>next(true));$('hard')?.addEventListener('click',()=>next(false));
+  $('showa')?.addEventListener('click',()=>{sess.shown=true;renderGap(c,tot)});
+  $('pool')?.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{G.picked.push(G.pool.find(x=>x.i===+b.dataset.p));renderGap(c,tot)}));
+  $('ans')?.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{G.picked.splice(+b.dataset.k,1);renderGap(c,tot)}));
+  $('undo')?.addEventListener('click',()=>{G.picked.pop();renderGap(c,tot)});
+  $('chk')?.addEventListener('click',()=>{G.done=true;G.ok=G.picked.map(x=>x.t).join(' ')===toks.join(' ');renderGap(c,tot)});
+  document.querySelectorAll('.opts button').forEach(b=>b.addEventListener('click',()=>{G.done=true;G.pick=b.dataset.o;G.ok=G.pick===c.ans;renderGap(c,tot)}));
+}
+
+/* --- spaced repetition --- */
+let sess=null; // {cards, k, shown, free, n}
+function niceDay(d){const u=UI[L];if(!d)return '';if(d===SRS.day())return u.today;if(d===SRS.addDays(1))return u.tomorrow;
+  const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(L,{weekday:'short',day:'numeric',month:'short'})}
+function renderDue(){
+  const u=UI[L],all=SRS.items(),due=SRS.due().length,b=$('duebox');
+  b.hidden=false;b.classList.toggle('quiet',!due);
+  if(!all.length) b.innerHTML=`<span class="n">0</span><span><b>${esc(u.dueEmpty)}</b><small>${esc(u.dueEmptyS)}</small></span>`;
+  else if(due) b.innerHTML=`<span class="n">${due}</span><span><b>${esc(u.dueN)}</b><small>${esc(u.dueGo)}</small></span><span class="ar" aria-hidden="true">→</span>`;
+  else b.innerHTML=`<span class="n">✓</span><span><b>${esc(u.dueNone)}</b><small>${esc(fill(u.dueNext,{d:niceDay(SRS.nextDue())}))}</small></span>`;
+  const bd=$('revbadge');bd.hidden=!due;bd.textContent=due;
+  renderStreak();
+}
+const FLAME='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.6 3.2 2.4 5 4.2 6.9C17.9 10.7 19 12.6 19 15a7 7 0 0 1-14 0c0-2.3 1-4.2 2.6-5.6.2 1.7.9 3 2.2 3.8C9.4 9.4 10.4 5.3 12 2z"/></svg>';
+function streakHTML(){
+  const u=UI[L],k=SRS.streak();
+  const sub=k.today?fill(u.sToday,{n:k.todayN}):k.cur?u.sKeep:u.sStart;
+  const wk=k.week.map((x,i)=>{const [y,m,d]=x.d.split('-').map(Number);const wd=new Date(y,m-1,d).toLocaleDateString(L,{weekday:'narrow'});
+    return `<span class="${x.n?'on':''} ${i===6?'now':''}"><i>${x.n?'✓':''}</i>${esc(wd)}</span>`}).join('');
+  return {cls:k.cur?'':'off',html:`<span class="fl">${FLAME}</span><b>${esc(k.cur?fill(u.streakN,{n:k.cur}):u.streak0)}</b>
+    <small>${esc(sub)}${k.best>k.cur&&k.best>1?' · '+esc(fill(u.best,{n:k.best})):''}</small><div class="wk" aria-hidden="true">${wk}</div>`};
+}
+function renderStreak(){const el=$('streak');if(!SRS.items().length&&!SRS.streak().best){el.hidden=true;return}
+  const h=streakHTML();el.hidden=false;el.className='streak '+h.cls;el.innerHTML=h.html}
+function renderRev(){
+  const u=UI[L],all=SRS.all(),gp=SRS.gaps(),due=SRS.due(),learned=all.filter(c=>c.box>=3).length;
+  if(!all.length&&!gp.length){$('rev').innerHTML=`<div class="card empty"><b>${esc(u.noCards)}</b>${esc(u.noCardsP)}</div>`;return}
+  const its=all.concat(gp),per=SRS.INTERVALS.map((d,i)=>`<div><b>${its.filter(c=>c.box===i).length}</b>${esc(fill(u.days,{n:d}))}</div>`).join('');
+  const sh=streakHTML();
+  $('rev').innerHTML=`<div class="streak ${sh.cls}">${sh.html}</div><div class="stats"><div><b>${due.length}</b><span>${esc(u.stDue)}</span></div><div><b>${all.length}</b><span>${esc(u.stAll)}</span></div><div><b>${gp.length}</b><span>${esc(u.stGaps)}</span></div></div>
+   <div class="card">${due.length?`<button type="button" class="btn" id="go">${esc(u.start)} · ${due.length}</button>`:`<p style="margin:0 0 12px;color:var(--ink);font-weight:600">${esc(u.dueNone)} · ${esc(fill(u.dueNext,{d:niceDay(SRS.nextDue())}))}</p><button type="button" class="btn alt" id="free">${esc(u.practice)}</button>`}</div>
+   <div class="card"><h2>${esc(u.boxesH)}</h2><p>${esc(u.boxesP)}</p><div class="boxes">${per}</div></div>`;
+  $('go')?.addEventListener('click',()=>startSess(due,false));
+  $('free')?.addEventListener('click',()=>startSess(all.concat(gp).sort(()=>Math.random()-.5).slice(0,20),true));
+}
+function startSess(cards,free){sess={cards,k:0,shown:false,free,n:0,g:null};renderCard()}
+function renderCard(){
+  const u=UI[L];
+  if(!sess||sess.k>=sess.cards.length){const n=sess?sess.n:0;sess=null;
+    const sh=streakHTML();
+    $('rev').innerHTML=`<div class="streak ${sh.cls}">${sh.html}</div><div class="fc empty"><b>${esc(u.doneH)}</b>${esc(fill(u.doneP,{n}))}<div style="margin-top:18px"><button type="button" class="btn" id="bk">${esc(u.back)}</button></div></div>`;
+    $('bk').addEventListener('click',()=>{renderRev();renderDue()});renderDue();return}
+  const c=sess.cards[sess.k],tot=sess.cards.length;
+  if(c.type==='gap')return renderGap(c,tot);
+  const s=c.sent||c.word,at=c.at>=0?c.at:-1;
+  const sent=at>=0&&s.substr(at,c.len)===c.word?esc(s.slice(0,at))+'<mark>'+esc(c.word)+'</mark>'+esc(s.slice(at+c.len)):esc(s);
+  const g=(c.g||{})[L],gl=g||(c.g||{}).tr||'',fb=!g&&L!=='tr';
+  const nk=SRS.INTERVALS[Math.min(c.box+1,SRS.INTERVALS.length-1)],nh=SRS.INTERVALS[0];
+  $('rev').innerHTML=`<div class="fc">
+    <div class="prog"><span>${sess.free?esc(u.freeH)+' · ':''}${sess.k+1} / ${tot}</span><span lang="de">${esc(c.title||'')}</span></div>
+    <div class="bar"><i style="width:${Math.round(sess.k/tot*100)}%"></i></div>
+    <p class="word" lang="de">${esc(c.word)}</p>
+    <p class="sent" lang="de">${sent}</p>
+    ${sess.shown?`<div class="back"><p class="gl" lang="${fb?'tr':L}">${esc(gl||'—')}</p>${fb?`<p class="fb">${esc(u.fb)}</p>`:''}</div>
+      <div class="acts"><button type="button" class="btn hard" id="hard">${esc(u.hard)}${sess.free?'':`<small>${esc(nh===1?u.tomorrow:fill(u.inD,{n:nh}))}</small>`}</button>
+      <button type="button" class="btn" id="knew">${esc(u.knew)}${sess.free?'':`<small>${esc(nk===1?u.tomorrow:fill(u.inD,{n:nk}))}</small>`}</button></div>`
+     :`<div class="acts" style="grid-template-columns:1fr"><button type="button" class="btn" id="showa">${esc(u.showA)}</button></div>`}
+  </div>`;
+  if(!sess.shown){$('showa').addEventListener('click',()=>{sess.shown=true;renderCard()});$('showa').focus();return}
+  const next=knew=>{if(!sess.free)SRS.answer(c.id,knew);else SRS.practice();sess.n++;sess.k++;sess.shown=false;renderCard()};
+  $('knew').addEventListener('click',()=>next(true));$('hard').addEventListener('click',()=>next(false));$('knew').focus();
+}
+
+function show(){
+  const has=!!L;
+  $('start').hidden=has; $('app').hidden=!has;
+  if(has) renderApp(); else renderStart();
+}
+
+$('tab-list').addEventListener('click',()=>tab('list'));
+$('tab-set').addEventListener('click',()=>tab('set'));
+$('tab-rev').addEventListener('click',()=>tab('rev'));
+$('duebox').addEventListener('click',()=>tab('rev'));
+addEventListener('pageshow',()=>{if(L){renderDue();if(!$('v-rev').hidden&&!sess)renderRev()}});
+// --- account and sync (Supabase via cloud.js; user request 2026-12-21) ---
+const AUI={
+ tr:{h:'Hesap',p:'Giriş yaptığın hesap: {e}. Kelimelerin, tekrar kartların, serin ve ayarların bu hesapta saklanır; başka bir cihazda aynı hesapla giriş yapınca hepsi gelir.',ok:'Eşitlendi · {t}',busy:'Eşitleniyor…',off:'Çevrimdışı. Değişiklikler bağlantı gelince yüklenecek.',wait:'{n} değişiklik yüklenmeyi bekliyor.',err:'Eşitlenemedi: {m}',sync:'Şimdi eşitle',out:'Çıkış yap',force:'Yine de çıkış yap',pend:'Bazı değişiklikler henüz yüklenmedi. Çıkış yaparsan bu cihazdaki son değişiklikler kaybolur. İnternete bağlanıp tekrar dene.'},
+ en:{h:'Account',p:'Signed in as {e}. Your words, review cards, streak and settings are kept in this account; sign in with it on another device and everything is there.',ok:'Synced · {t}',busy:'Syncing…',off:'Offline. Changes will upload when you are back online.',wait:'{n} changes waiting to upload.',err:'Could not sync: {m}',sync:'Sync now',out:'Sign out',force:'Sign out anyway',pend:'Some changes have not been uploaded yet. If you sign out, the latest changes on this device are lost. Connect to the internet and try again.'},
+ es:{h:'Cuenta',p:'Sesión iniciada como {e}. Tus palabras, tarjetas, racha y ajustes se guardan en esta cuenta; inicia sesión con ella en otro dispositivo y todo estará allí.',ok:'Sincronizado · {t}',busy:'Sincronizando…',off:'Sin conexión. Los cambios se subirán cuando vuelvas a estar en línea.',wait:'{n} cambios esperan para subirse.',err:'No se pudo sincronizar: {m}',sync:'Sincronizar ahora',out:'Cerrar sesión',force:'Cerrar sesión de todos modos',pend:'Algunos cambios aún no se han subido. Si cierras sesión, se pierden los últimos cambios de este dispositivo. Conéctate a internet e inténtalo de nuevo.'},
+ ru:{h:'Аккаунт',p:'Ты вошёл как {e}. Слова, карточки, серия и настройки хранятся в этом аккаунте; войди с ним на другом устройстве, и всё будет там.',ok:'Синхронизировано · {t}',busy:'Синхронизация…',off:'Нет сети. Изменения загрузятся, когда появится интернет.',wait:'Ожидают загрузки изменений: {n}.',err:'Не удалось синхронизировать: {m}',sync:'Синхронизировать',out:'Выйти',force:'Всё равно выйти',pend:'Часть изменений ещё не загружена. Если выйти, последние изменения на этом устройстве пропадут. Подключись к интернету и попробуй снова.'}};
+let outForce=false;
+function acctCard(){const C=window.DeuleCloud,box=$('acct');if(!C||C.mode!=='cloud'||!L){box.hidden=true;return}
+  const a=AUI[L]||AUI.tr,i=C.info();box.hidden=false;
+  $('acct-h').textContent=a.h;$('acct-p').textContent=fill(a.p,{e:i.email||'—'});
+  $('acct-sync').textContent=a.sync;$('acct-out').textContent=outForce?a.force:a.out;
+  const t=i.last?new Date(i.last).toLocaleTimeString(L,{hour:'2-digit',minute:'2-digit'}):'—';
+  $('acct-s').textContent=outForce?a.pend:i.busy?a.busy:i.error==='offline'?a.off:i.error?fill(a.err,{m:i.error}):i.pending?fill(a.wait,{n:i.pending}):fill(a.ok,{t})}
+$('acct-sync').addEventListener('click',()=>{window.DeuleCloud&&window.DeuleCloud.sync()});
+$('acct-out').addEventListener('click',async()=>{const C=window.DeuleCloud;if(!C)return;
+  try{await C.signOut(outForce)}catch(e){if(e&&e.code==='pending'){outForce=true;acctCard()}}});
+addEventListener('deule-status',acctCard);
+// data changed on another device: show it
+addEventListener('deule-sync',()=>{const nl=get('lang');if(LANGS.includes(nl))L=nl;show()});
+$('langchip').addEventListener('click',()=>tab('set'));
+show();
+
+if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+}
+</script>
+</body>
+</html>
