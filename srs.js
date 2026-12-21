@@ -36,8 +36,10 @@ function upsertGap(s,g){
   gs[g.id]=Object.assign({box:0,due:addDays(2),added:day(),seen:0},g);return true;
 }
 function gaps(){return Object.values(load().gaps||{})}
-function answer(id,knew){
-  const s=load(),c=s.cards[id]||(s.gaps||{})[id];if(!c)return;logDay(s);
+// fromBox: the answer of this review is being changed; count again from that box, without counting the day twice
+function answer(id,knew,fromBox){
+  const s=load(),c=s.cards[id]||(s.gaps||{})[id];if(!c)return;
+  if(fromBox===undefined)logDay(s);else c.box=fromBox;
   c.box=knew?Math.min(c.box+1,INTERVALS.length-1):0;
   c.due=addDays(INTERVALS[c.box]);c.seen=(c.seen||0)+1;c.last=day();
   save(s);

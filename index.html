@@ -131,6 +131,11 @@ li.only-tr .t b{color:var(--muted)}
 .btn:disabled{opacity:.45;cursor:default}
 .btn.alt{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
 .fc{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px 18px;min-height:300px;display:flex;flex-direction:column;gap:14px}
+.snav{display:flex;gap:8px;margin-bottom:10px}
+.snav button{min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--paper);cursor:pointer;font:600 14px var(--f-ui);white-space:nowrap}
+.snav button:disabled{opacity:.4;cursor:default}
+.snav #xt{margin-inline-start:auto}
+.fc .acts .was{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--accent)}
 .fc .prog{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
 .fc .bar{height:4px;background:var(--line);border-radius:4px;overflow:hidden}.fc .bar i{display:block;height:100%;background:var(--accent)}
 .fc .word{font:600 clamp(30px,8vw,40px)/1.1 var(--f-text);margin:6px 0 0}
@@ -284,7 +289,7 @@ const UI={
    dueEmpty:'Tekrar kartların burada birikecek',dueEmptyS:'Hikâyede bir kelimenin altını çiz, ertesi gün kart olarak karşına çıkar.',
    stDue:'bugün',stAll:'kelime',stLearned:'öğrenildi',boxesH:'Kutular',boxesP:'Bildiğin kelime bir sonraki kutuya geçer ve daha seyrek gelir. Zorlandığın kelime ilk kutuya döner.',
    days:'{n} gün',start:'Tekrara başla',practice:'Serbest tekrar (takvim değişmez)',showA:'Anlamını göster',knew:'Biliyordum',hard:'Zorlandım',
-   inD:'{n} gün sonra',fromStory:'Hikâye: {t}',fb:'Bu hikâye henüz çevrilmedi; anlam Türkçe.',doneH:'Bitti!',doneP:'{n} kartı tekrar ettin.',back:'Tekrar ekranına dön',
+   inD:'{n} gün sonra',fromStory:'Hikâye: {t}',fb:'Bu hikâye henüz çevrilmedi; anlam Türkçe.',doneH:'Bitti!',doneP:'{n} kartı tekrar ettin.',back:'Tekrar ekranına dön',prevC:'Önceki',nextC:'Sonraki',exit:'Çık',
    noCards:'Henüz kart yok',noCardsP:'Hikâyelerde kelimeye dokunup „Altını çiz“e bastığın her kelime burada tekrar kartı olur.',today:'bugün',tomorrow:'yarın',freeH:'Serbest tekrar',
    pickSmall:'Kelime anlamları Türkçe',list:'Hikâyeler',set:'Ayarlar',sub:'Almanca B2 · {n} hikâye',kap:'Kapitel',
    cont:'Kaldığın yerden devam et',ok:'TR',onlyTr:'',note:'',lang:'Dil: Türkçe',
@@ -298,7 +303,7 @@ const UI={
    dueEmpty:'Your review cards will collect here',dueEmptyS:'Underline a word in a story and it comes back as a card the next day.',
    stDue:'today',stAll:'words',stLearned:'learned',boxesH:'Boxes',boxesP:'A word you knew moves to the next box and comes back less often. A word you found hard goes back to the first box.',
    days:'{n} d',start:'Start review',practice:'Free practice (schedule unchanged)',showA:'Show meaning',knew:'I knew it',hard:'It was hard',
-   inD:'in {n} days',fromStory:'Story: {t}',fb:'This story isn’t translated yet; the meaning is in Turkish.',doneH:'Done!',doneP:'You reviewed {n} cards.',back:'Back to review',
+   inD:'in {n} days',fromStory:'Story: {t}',fb:'This story isn’t translated yet; the meaning is in Turkish.',doneH:'Done!',doneP:'You reviewed {n} cards.',back:'Back to review',prevC:'Previous',nextC:'Next',exit:'Exit',
    noCards:'No cards yet',noCardsP:'Every word you tap in a story and mark with “Underline” becomes a review card here.',today:'today',tomorrow:'tomorrow',freeH:'Free practice',
    pickSmall:'Word meanings in English',list:'Stories',set:'Settings',sub:'German B2 · {n} stories',kap:'Chapter',
    cont:'Continue where you left off',ok:'EN',onlyTr:'TR only',note:'Stories marked “TR only” are not translated into English yet. You can still open them; their glosses and explanations are in Turkish.',lang:'Language: English',
@@ -312,7 +317,7 @@ const UI={
    dueEmpty:'Aquí se juntarán tus tarjetas',dueEmptyS:'Subraya una palabra en una historia y al día siguiente vuelve como tarjeta.',
    stDue:'hoy',stAll:'palabras',stLearned:'aprendidas',boxesH:'Cajas',boxesP:'Si sabías la palabra, pasa a la siguiente caja y vuelve con menos frecuencia. Si te costó, vuelve a la primera caja.',
    days:'{n} d',start:'Empezar repaso',practice:'Práctica libre (sin cambiar fechas)',showA:'Ver significado',knew:'La sabía',hard:'Me costó',
-   inD:'en {n} días',fromStory:'Historia: {t}',fb:'Esta historia aún no está traducida; el significado está en turco.',doneH:'¡Listo!',doneP:'Has repasado {n} tarjetas.',back:'Volver al repaso',
+   inD:'en {n} días',fromStory:'Historia: {t}',fb:'Esta historia aún no está traducida; el significado está en turco.',doneH:'¡Listo!',doneP:'Has repasado {n} tarjetas.',back:'Volver al repaso',prevC:'Anterior',nextC:'Siguiente',exit:'Salir',
    noCards:'Aún no hay tarjetas',noCardsP:'Cada palabra que tocas en una historia y marcas con “Subrayar” se convierte aquí en una tarjeta.',today:'hoy',tomorrow:'mañana',freeH:'Práctica libre',
    pickSmall:'Significados en español',list:'Historias',set:'Ajustes',sub:'Alemán B2 · {n} historias',kap:'Capítulo',
    cont:'Seguir donde lo dejaste',ok:'ES',onlyTr:'Solo TR',note:'Las historias marcadas “Solo TR” aún no están traducidas al español. Puedes abrirlas igualmente; las traducciones y explicaciones están en turco.',lang:'Idioma: español',
@@ -326,7 +331,7 @@ const UI={
    dueEmpty:'Здесь будут ваши карточки',dueEmptyS:'Подчеркните слово в рассказе, и на следующий день оно вернётся карточкой.',
    stDue:'сегодня',stAll:'слов',stLearned:'выучено',boxesH:'Ящики',boxesP:'Знакомое слово переходит в следующий ящик и появляется реже. Трудное слово возвращается в первый ящик.',
    days:'{n} дн.',start:'Начать повтор',practice:'Свободная практика (без изменения графика)',showA:'Показать значение',knew:'Знал(а)',hard:'Было трудно',
-   inD:'через {n} дн.',fromStory:'Рассказ: {t}',fb:'Этот рассказ ещё не переведён; значение на турецком.',doneH:'Готово!',doneP:'Повторено карточек: {n}.',back:'Назад к повтору',
+   inD:'через {n} дн.',fromStory:'Рассказ: {t}',fb:'Этот рассказ ещё не переведён; значение на турецком.',doneH:'Готово!',doneP:'Повторено карточек: {n}.',back:'Назад к повтору',prevC:'Назад',nextC:'Дальше',exit:'Выйти',
    noCards:'Карточек пока нет',noCardsP:'Каждое слово, которое вы отметите в рассказе кнопкой «Подчеркнуть», станет здесь карточкой.',today:'сегодня',tomorrow:'завтра',freeH:'Свободная практика',
    pickSmall:'Значения слов по-русски',list:'Рассказы',set:'Настройки',sub:'Немецкий B2 · рассказов: {n}',kap:'Глава',
    cont:'Продолжить чтение',ok:'RU',onlyTr:'Только TR',note:'Рассказы с пометкой «Только TR» пока не переведены на русский. Их можно открыть; переводы и объяснения в них на турецком.',lang:'Язык: русский',
@@ -476,7 +481,7 @@ async function syncCards(list){const files={};(window.STORIES||[]).forEach(s=>{c
 
 function tab(which){
   for(const v of ['list','rev','set']){$('v-'+v).hidden=v!==which;$('tab-'+v).setAttribute('aria-selected',v===which)}
-  if(which==='rev'&&!sess)renderRev();
+  if(which==='rev'){if(sess)renderCard();else renderRev()}
   scrollTo(0,0);
 }
 
@@ -512,14 +517,15 @@ function renderGap(c,tot){
       acts=c.kind==='order'?`<div class="acts"><button type="button" class="btn hard" id="hard">${esc(u.hard)}</button><button type="button" class="btn alt" id="knew">${esc(u.mineOk)}</button></div>`
         :`<div class="acts" style="grid-template-columns:1fr"><button type="button" class="btn" id="hard">${esc(u.goOn)}</button></div>`}
   }
-  $('rev').innerHTML=`<div class="fc">
+  $('rev').innerHTML=`${navHTML()}<div class="fc">
     <div class="prog"><span>${sess.free?esc(u.freeH)+' · ':''}${sess.k+1} / ${tot}</span><span lang="de">${esc(c.title||'')}</span></div>
     <div class="bar"><i style="width:${Math.round(sess.k/tot*100)}%"></i></div>
     <p class="task">${esc(task)}</p>
     <p class="sent" lang="de">${sent}</p>
     ${hint?`<p class="hint">${esc(u.hintL)}<span lang="${(c.hint||{})[L]?L:'tr'}">${esc(hint)}</span></p>`:''}
     ${body}${res}${acts}</div>`;
-  const next=knew=>{if(!sess.free)SRS.answer(c.id,knew);else SRS.practice();sess.n++;sess.k++;sess.shown=false;sess.g=null;renderCard()};
+  bindNav();
+  const next=knew=>answerCard(c,knew);
   $('knew')?.addEventListener('click',()=>next(true));$('hard')?.addEventListener('click',()=>next(false));
   $('showa')?.addEventListener('click',()=>{sess.shown=true;renderGap(c,tot)});
   $('pool')?.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{G.picked.push(G.pool.find(x=>x.i===+b.dataset.p));renderGap(c,tot)}));
@@ -530,7 +536,7 @@ function renderGap(c,tot){
 }
 
 /* --- spaced repetition --- */
-let sess=null; // {cards, k, shown, free, n}
+let sess=null; // {cards, k, shown, g, free, n, ans:[knew per answered card], st:[{shown,g} per visited card]}
 function niceDay(d){const u=UI[L];if(!d)return '';if(d===SRS.day())return u.today;if(d===SRS.addDays(1))return u.tomorrow;
   const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(L,{weekday:'short',day:'numeric',month:'short'})}
 function renderDue(){
@@ -564,20 +570,37 @@ function renderRev(){
   $('go')?.addEventListener('click',()=>startSess(due,false));
   $('free')?.addEventListener('click',()=>startSess(all.concat(gp).sort(()=>Math.random()-.5).slice(0,20),true));
 }
-function startSess(cards,free){sess={cards,k:0,shown:false,free,n:0,g:null};renderCard()}
+function startSess(cards,free){sess={cards,k:0,shown:false,free,n:0,g:null,ans:[],st:[]};
+  /* own history entry, so the phone's back button / swipe leaves the review instead of the app */
+  try{if(!(history.state&&history.state.rev))history.pushState({rev:1},'')}catch(e){}
+  renderCard();scrollTo(0,0)}
+/* leave the review (user request 2026-12-21): every answer is already saved, unanswered cards simply stay due */
+function closeSess(){sess=null;renderRev();renderDue();if(!$('v-rev').hidden)scrollTo(0,0)}
+function exitSess(){if(history.state&&history.state.rev)history.back();else closeSess()}
+addEventListener('popstate',()=>{if(L)closeSess()});
+/* move between cards; each visited card keeps its state */
+function goCard(k){const s=sess,t=s.st[k]||{};s.st[s.k]={shown:s.shown,g:s.g};s.k=k;s.shown=!!t.shown;s.g=t.g||null;renderCard()}
+/* going back changes nothing by itself; a different answer replaces the first one, counted from the box the card had before (c is the copy from the start of the review) */
+function answerCard(c,knew){const s=sess,was=s.ans[s.k];
+  if(was===undefined){if(s.free)SRS.practice();else SRS.answer(c.id,knew);s.n++}
+  else if(was!==knew&&!s.free)SRS.answer(c.id,knew,c.box);
+  s.ans[s.k]=knew;goCard(s.k+1)}
+function navHTML(){const u=UI[L];return `<div class="snav"><button type="button" id="pv" ${sess.k?'':'disabled'}>← ${esc(u.prevC)}</button>${sess.k<sess.ans.length?`<button type="button" id="nx">${esc(u.nextC)} →</button>`:''}<button type="button" id="xt">✕ ${esc(u.exit)}</button></div>`}
+function bindNav(){$('pv').addEventListener('click',()=>goCard(sess.k-1));$('nx')?.addEventListener('click',()=>goCard(sess.k+1));$('xt').addEventListener('click',exitSess);
+  const was=sess.ans[sess.k];if(was!==undefined)$(was?'knew':'hard')?.classList.add('was')}
 function renderCard(){
   const u=UI[L];
-  if(!sess||sess.k>=sess.cards.length){const n=sess?sess.n:0;sess=null;
+  if(!sess||sess.k>=sess.cards.length){const s=sess,n=s?s.n:0;sess=null;
     const sh=streakHTML();
-    $('rev').innerHTML=`<div class="streak ${sh.cls}">${sh.html}</div><div class="fc empty"><b>${esc(u.doneH)}</b>${esc(fill(u.doneP,{n}))}<div style="margin-top:18px"><button type="button" class="btn" id="bk">${esc(u.back)}</button></div></div>`;
-    $('bk').addEventListener('click',()=>{renderRev();renderDue()});renderDue();return}
+    $('rev').innerHTML=`<div class="streak ${sh.cls}">${sh.html}</div><div class="fc empty"><b>${esc(u.doneH)}</b>${esc(fill(u.doneP,{n}))}<div style="margin-top:18px"><button type="button" class="btn" id="bk">${esc(u.back)}</button>${s?`<button type="button" class="btn alt" id="pv" style="margin-top:10px">← ${esc(u.prevC)}</button>`:''}</div></div>`;
+    $('bk').addEventListener('click',exitSess);$('pv')?.addEventListener('click',()=>{sess=s;goCard(s.cards.length-1)});renderDue();return}
   const c=sess.cards[sess.k],tot=sess.cards.length;
   if(c.type==='gap')return renderGap(c,tot);
   const s=c.sent||c.word,at=c.at>=0?c.at:-1;
   const sent=at>=0&&s.substr(at,c.len)===c.word?esc(s.slice(0,at))+'<mark>'+esc(c.word)+'</mark>'+esc(s.slice(at+c.len)):esc(s);
   const g=(c.g||{})[L],gl=g||(c.g||{}).tr||'',fb=!g&&L!=='tr';
   const nk=SRS.INTERVALS[Math.min(c.box+1,SRS.INTERVALS.length-1)],nh=SRS.INTERVALS[0];
-  $('rev').innerHTML=`<div class="fc">
+  $('rev').innerHTML=`${navHTML()}<div class="fc">
     <div class="prog"><span>${sess.free?esc(u.freeH)+' · ':''}${sess.k+1} / ${tot}</span><span lang="de">${esc(c.title||'')}</span></div>
     <div class="bar"><i style="width:${Math.round(sess.k/tot*100)}%"></i></div>
     <p class="word" lang="de">${esc(c.word)}</p>
@@ -587,9 +610,10 @@ function renderCard(){
       <button type="button" class="btn" id="knew">${esc(u.knew)}${sess.free?'':`<small>${esc(nk===1?u.tomorrow:fill(u.inD,{n:nk}))}</small>`}</button></div>`
      :`<div class="acts" style="grid-template-columns:1fr"><button type="button" class="btn" id="showa">${esc(u.showA)}</button></div>`}
   </div>`;
+  bindNav();
   if(!sess.shown){$('showa').addEventListener('click',()=>{sess.shown=true;renderCard()});$('showa').focus();return}
-  const next=knew=>{if(!sess.free)SRS.answer(c.id,knew);else SRS.practice();sess.n++;sess.k++;sess.shown=false;renderCard()};
-  $('knew').addEventListener('click',()=>next(true));$('hard').addEventListener('click',()=>next(false));$('knew').focus();
+  const next=knew=>answerCard(c,knew);
+  $('knew').addEventListener('click',()=>next(true));$('hard').addEventListener('click',()=>next(false));$(sess.ans[sess.k]===false?'hard':'knew').focus();
 }
 
 function show(){
