@@ -1,6 +1,7 @@
 <meta charset="utf-8">
 <script src="../config.js"></script>
 <script src="../cloud.js"></script>
+<script src="../theme.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rucksack, Kindergarten und Otoban</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -114,6 +115,11 @@ td em{font-style:normal;background:var(--hl);color:var(--hl-ink);border-radius:3
 .appbar a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 .appbar .lg{font:600 12px var(--f-ui);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
 .trnote{font:14px/1.5 var(--f-ui);background:var(--rule-bg);color:var(--ink);border-radius:8px;padding:10px 14px;margin:0}
+.appbar .rt{display:flex;align-items:center;gap:8px}
+.appbar .thm{font:16px/1 var(--f-ui);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:999px;
+  min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.appbar .thm:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+:root[data-theme="light"]{color-scheme:light}
 </style>
 
 <main>
@@ -511,7 +517,15 @@ const shown=AV.includes(L)?L:'tr';
 const bar=document.createElement('div');bar.className='appbar';
 const a=document.createElement('a');a.href='../index.html';a.textContent=B[L]||B.tr;
 const s=document.createElement('span');s.className='lg';s.textContent=LG[shown];
-bar.append(a,s);const m=document.querySelector('main');if(m)m.prepend(bar);
+const TT={tr:['Karanlık temaya geç','Aydınlık temaya geç'],en:['Switch to dark theme','Switch to light theme'],
+es:['Cambiar al tema oscuro','Cambiar al tema claro'],ru:['Включить тёмную тему','Включить светлую тему']};
+const rt=document.createElement('span');rt.className='rt';
+const th=document.createElement('button');th.type='button';th.className='thm';
+const sync=()=>{const dk=!!(window.DeuleTheme&&DeuleTheme.isDark());th.textContent=dk?'☀':'☾';
+th.setAttribute('aria-label',(TT[L]||TT.tr)[dk?1:0]);th.title=th.getAttribute('aria-label')};
+th.addEventListener('click',()=>{if(window.DeuleTheme)DeuleTheme.set(DeuleTheme.isDark()?'light':'dark')});
+document.addEventListener('deule-theme',sync);sync();if(!window.DeuleTheme)th.hidden=true;
+rt.append(th,s);bar.append(a,rt);const m=document.querySelector('main');if(m)m.prepend(bar);
 if(!AV.includes(L)&&N[L]){const p=document.createElement('p');p.className='trnote';p.lang=L;p.textContent=N[L];
 const h=document.querySelector('main header');if(h)h.after(p)}}
 </script>

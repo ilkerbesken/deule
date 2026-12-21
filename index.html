@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="config.js"></script>
 <script src="cloud.js"></script>
+<script src="theme.js"></script>
 <title>Deule – Deutsch lernen mit Geschichten</title>
 <meta name="claude:search" content="Home screen of Deule, a German B2 reading app with an owl mascot: pick the language for word translations (Turkish, English, Spanish, Russian), then browse short stories grouped into collapsible chapters and open one to read with tap-to-translate. Words underlined in the stories come back as spaced-repetition flashcards after 1, 3, 7, 14 and 30 days, with a daily streak counter and the last seven days shown as ticks. A settings tab changes the language and explains how to install the app on a phone or computer. Graded reader, language learning PWA.">
 <meta name="theme-color" content="#1f8a5b">
@@ -101,6 +102,8 @@ li.only-tr .t b{color:var(--muted)}
 .seg button small{font-size:11px;color:var(--muted)}
 .seg button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
 .seg button[aria-pressed=true] small{color:inherit;opacity:.85}
+.seg.seg3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg .ic{font-size:18px;line-height:1;height:18px;display:inline-flex;align-items:center}
 .inst{margin:0;padding:0;list-style:none;display:grid;gap:10px}
 .inst li{font-size:14px;line-height:1.5}
 .inst b{display:block;font-size:14px}
@@ -225,6 +228,11 @@ nav.tabs button[aria-selected=true]{color:var(--accent)}
       <h2 id="set-lang-h"></h2>
       <p id="set-lang-p"></p>
       <div class="seg" id="seg"></div>
+    </div>
+    <div class="card">
+      <h2 id="set-theme-h"></h2>
+      <p id="set-theme-p"></p>
+      <div class="seg seg3" id="tseg"></div>
     </div>
     <div class="card">
       <h2 id="set-words-h"></h2>
@@ -379,6 +387,7 @@ function renderApp(){
   $('set-lang-h').textContent=u.langH; $('set-lang-p').textContent=u.langP;
   $('seg').innerHTML=LANGS.map(l=>`<button type="button" data-l="${l}" lang="${l}" aria-pressed="${l===L}"><b>${l.toUpperCase()}</b><small>${NAMES[l]}</small></button>`).join('');
   $('seg').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{setLang(b.dataset.l);renderApp()}));
+  themeCard();
   $('set-inst-h').textContent=u.instH; $('set-inst-p').textContent=u.instP;
   $('inst').innerHTML=u.inst.map(([h,t])=>`<li><b>${esc(h)}</b>${esc(t)}</li>`).join('');
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -386,6 +395,21 @@ function renderApp(){
   $('set-about-h').textContent=u.aboutH; $('set-about-p').textContent=fill(u.about,{n,m});
   wordsCard();
   acctCard();
+}
+
+// --- light / dark theme choice (user request 2026-12-21); theme.js applies it on every page ---
+const TUI={
+ tr:{h:'Görünüm',p:'Aydınlık ya da karanlık tema seç. „Sistem“ cihazının ayarını izler.',auto:'Sistem',light:'Aydınlık',dark:'Karanlık'},
+ en:{h:'Appearance',p:'Choose a light or dark theme. “System” follows your device setting.',auto:'System',light:'Light',dark:'Dark'},
+ es:{h:'Apariencia',p:'Elige un tema claro u oscuro. «Sistema» sigue el ajuste de tu dispositivo.',auto:'Sistema',light:'Claro',dark:'Oscuro'},
+ ru:{h:'Оформление',p:'Выбери светлую или тёмную тему. «Система» следует настройке устройства.',auto:'Система',light:'Светлая',dark:'Тёмная'}};
+function themeCard(){
+  if(!window.DeuleTheme)return;
+  const t=TUI[L]||TUI.tr, cur=DeuleTheme.get(), IC={auto:'<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg>',light:'☀',dark:'☾'};
+  $('set-theme-h').textContent=t.h; $('set-theme-p').textContent=t.p;
+  $('tseg').innerHTML=['auto','light','dark'].map(k=>`<button type="button" data-t="${k}" aria-pressed="${k===cur}"><span class="ic" aria-hidden="true">${IC[k]}</span><b>${esc(t[k])}</b></button>`).join('');
+  $('tseg').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{DeuleTheme.set(b.dataset.t);
+    $('tseg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}));
 }
 
 // --- move "my words" between devices: export as kelimeler.js, import and merge (user request 2026-12-20) ---
