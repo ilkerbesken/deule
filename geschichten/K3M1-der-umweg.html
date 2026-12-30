@@ -1,0 +1,749 @@
+<meta charset="utf-8">
+<script src="../config.js"></script>
+<script src="../cloud.js"></script>
+<script src="../theme.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Der Umweg</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Inter:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Inter:wght@400;500;600&display=swap"></noscript>
+<style>
+/* Layout: a single reading column like a page from a graded reader; tap any word for a gloss card. */
+:root{
+  --bg:#f6f7f3; --paper:#ffffff; --ink:#1d2320; --muted:#5d6862; --line:#dde3dc;
+  --accent:#1f8a5b; --hl:#ffe788; --hl-ink:#1d2320; --ul:#1f8a5b; --pop:#ffffff; --pop-shadow:rgba(20,30,25,.18);
+  --rule-bg:#fff6cf; --tap:#e9f3ec; --mine:#d4562a;
+  --f-text:"Literata",Georgia,"Times New Roman",serif; --f-ui:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121614; --paper:#1a201d; --ink:#e7ece8; --muted:#9aa69f; --line:#2c3531;
+  --accent:#5fd19a; --hl:#5b4d12; --hl-ink:#fff4c4; --ul:#5fd19a; --pop:#222a26; --pop-shadow:rgba(0,0,0,.5);
+  --rule-bg:#3a3313; --tap:#22332a; --mine:#ff8a5c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121614; --paper:#1a201d; --ink:#e7ece8; --muted:#9aa69f; --line:#2c3531;
+  --accent:#5fd19a; --hl:#5b4d12; --hl-ink:#fff4c4; --ul:#5fd19a; --pop:#222a26; --pop-shadow:rgba(0,0,0,.5);
+  --rule-bg:#3a3313; --tap:#22332a; --mine:#ff8a5c; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+main{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h1{font-family:var(--f-text);font-weight:600;font-size:clamp(28px,6vw,40px);margin:4px 0 0;text-wrap:balance}
+.meta{color:var(--muted);font-size:14px;line-height:1.5;margin:6px 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--muted)}
+.legend span b{font-weight:500;color:var(--ink)}
+.chip-hl{background:var(--hl);color:var(--hl-ink);padding:1px 6px;border-radius:3px}
+.chip-ul{text-decoration:underline;text-decoration-color:var(--ul);text-decoration-thickness:2px;text-underline-offset:3px;color:var(--ink)}
+article{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:clamp(20px,5vw,40px)}
+article p{font-family:var(--f-text);font-size:clamp(17px,2.4vw,19px);line-height:1.85;margin:0 0 1.1em;hyphens:manual}
+article p:last-child{margin-bottom:0}
+.w{cursor:pointer;border-radius:3px;-webkit-tap-highlight-color:transparent}
+.w:hover{background:var(--tap)}
+.w:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.w.active,.hl .w.active{background:var(--accent);color:var(--paper)}
+.hl{background:var(--hl);color:var(--hl-ink);border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:1px 0}
+.hl .w:hover{background:rgba(0,0,0,.08)}
+.ul{text-decoration:underline;text-decoration-color:var(--ul);text-decoration-thickness:2px;text-underline-offset:4px}
+#pop{position:absolute;z-index:20;max-width:min(340px,calc(100vw - 32px));background:var(--pop);color:var(--ink);
+  border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px var(--pop-shadow);padding:12px 14px;font-size:15px;line-height:1.45}
+#pop .head{font-family:var(--f-text);font-weight:600;font-size:17px}
+#pop .gloss{margin-top:2px}
+#pop .tag{display:inline-block;margin-top:8px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);font-weight:600}
+#pop .rule{margin-top:10px;background:var(--rule-bg);border-radius:6px;padding:8px 10px;font-size:14px}
+#pop .rule b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+.hint{font-size:13px;color:var(--muted);text-align:center}
+@media (prefers-reduced-motion:no-preference){#pop{animation:in .12s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}}
+.mine{text-decoration:underline wavy var(--mine);text-decoration-thickness:2px;text-underline-offset:5px}
+#pop .mark{margin-top:12px;font:500 14px var(--f-ui);padding:8px 12px;border-radius:6px;border:1px solid var(--mine);background:transparent;color:var(--ink);cursor:pointer;width:100%}
+#pop .mark:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mine-sec h2{font-family:var(--f-text);font-size:22px;margin:0 0 4px}
+.mine-sec .filebar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.mine-sec .filebar[hidden]{display:none}
+.mine-sec .filebar button{font:500 14px var(--f-ui);padding:7px 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.mine-sec .filebar button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mine-sec .note{font-size:13px;color:var(--muted);margin:0 0 12px}
+#mylist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+#mylist li{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0}
+#mylist li b{font-family:var(--f-text);font-weight:600}
+#mylist li span{font-size:13px;color:var(--muted)}
+#mylist li.empty{cursor:default;color:var(--muted);font-size:14px;grid-column:1/-1}
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:15;background:var(--bg);display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);padding-block:6px;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{flex:0 0 auto;font:500 14px var(--f-ui);color:var(--muted);background:transparent;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{background:var(--tap);color:var(--ink)}
+nav.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+nav.tabs .count{display:inline-block;min-width:18px;margin-left:6px;padding:0 5px;border-radius:9px;background:var(--mine);color:var(--paper);font-size:11px;line-height:18px;text-align:center}
+.panel{display:flex;flex-direction:column;gap:16px}
+[hidden]{display:none!important}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:clamp(18px,4vw,32px)}
+.card h2{font-family:var(--f-text);font-size:22px;margin:0 0 8px;text-wrap:balance}
+.card p,.card li{font-size:15px;line-height:1.6}
+.de{font-family:var(--f-text)}
+.tablewrap{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:520px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td em{font-style:normal;background:var(--hl);color:var(--hl-ink);border-radius:3px;padding:0 3px}
+.ex h3{font-size:16px;margin:0 0 4px}
+.ex .task{color:var(--muted);font-size:14px;margin:0 0 8px}
+.ex ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.ex .ans{display:none;margin-top:4px;color:var(--accent);font-family:var(--f-text)}
+.ex.show .ans{display:block}
+.ex button{margin-top:12px;font:500 14px var(--f-ui);padding:7px 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.ex button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ex + .ex{border-top:1px solid var(--line);padding-top:18px;margin-top:18px}
+.reader{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--navh,48px));z-index:14;background:var(--bg);padding-block:8px;margin-block:-8px}
+.reader.on{box-shadow:0 1px 0 var(--line)}
+.reader button{font:600 14px var(--f-ui);padding:9px 16px;border-radius:999px;border:0;background:var(--accent);color:var(--paper);cursor:pointer}
+.reader .sync{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.reader button.mini{padding:4px 11px;font-size:16px;line-height:1}
+.reader .sync b{min-width:22px;text-align:center;color:var(--ink)}
+.reader button.alt{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.reader button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.reader label{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.reader .st{font-size:13px;color:var(--muted)}
+.w.speaking,.hl .w.speaking{background:var(--accent);color:var(--paper);box-shadow:0 0 0 2px var(--accent)}
+.langs{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.langs button{font:600 13px var(--f-ui);min-width:44px;min-height:36px;padding:6px 10px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--muted);cursor:pointer}
+.langs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.langs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+<style id="app-bar-css">
+.appbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 4px}
+.appbar a{font:600 15px var(--f-ui);color:var(--accent);text-decoration:none;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.appbar a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.appbar .lg{font:600 12px var(--f-ui);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.trnote{font:14px/1.5 var(--f-ui);background:var(--rule-bg);color:var(--ink);border-radius:8px;padding:10px 14px;margin:0}
+.appbar .rt{display:flex;align-items:center;gap:8px}
+.appbar .thm{font:16px/1 var(--f-ui);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:999px;
+  min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.appbar .thm:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+:root[data-theme="light"]{color-scheme:light}
+</style>
+
+<main>
+  <header>
+    <div class="eyebrow">Kapitel 3 · Modul 1 · Zweiteilige Konnektoren</div>
+    <h1>Der Umweg</h1>
+    
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Bölümler">
+    <button type="button" role="tab" id="t-hikaye" data-tab="hikaye" aria-selected="true"><span data-t="Hikâye">Hikâye</span></button>
+    <button type="button" role="tab" id="t-gramer" data-tab="gramer" aria-selected="false"><span data-t="Gramer">Gramer</span></button>
+    <button type="button" role="tab" id="t-kelimeler" data-tab="kelimeler" aria-selected="false"><span data-t="Kelimeler">Kelimeler</span></button>
+    <button type="button" role="tab" id="t-alistirmalar" data-tab="alistirmalar" aria-selected="false"><span data-t="Alıştırmalar">Alıştırmalar</span></button>
+    <button type="button" role="tab" id="t-kelimelerim" data-tab="kelimelerim" aria-selected="false"><span data-t="Benim kelimelerim">Benim kelimelerim</span><span class="count" id="mycount">0</span></button>
+  </nav>
+
+  <section class="panel" id="p-hikaye" role="tabpanel" aria-labelledby="t-hikaye">
+    <p class="meta" data-t='Herhangi bir kelimeye dokun: metindeki anlamıyla Türkçesi açılır. Sarı alanlarda o cümledeki ikili bağlaç kuralı da görünür. Bilmediğin kelimeyi „Altını çiz“ ile listene ekle.'>Herhangi bir kelimeye dokun: metindeki anlamıyla Türkçesi açılır. Sarı alanlarda o cümledeki ikili bağlaç kuralı da görünür. Bilmediğin kelimeyi „Altını çiz“ ile listene ekle.</p>
+    <div class="legend">
+      <span><span class="chip-hl" data-t="sarı">sarı</span> <b data-t="ikili bağlaç kuralı">ikili bağlaç kuralı</b></span>
+      <span><span class="chip-ul" data-t="altı çizili">altı çizili</span> <b data-t="bölümün önemli kelimesi">bölümün önemli kelimesi</b></span>
+      <span><span class="mine" data-t="dalgalı">dalgalı</span> <b data-t="senin çizdiğin kelime">senin çizdiğin kelime</b></span>
+    </div>
+<div class="reader" id="reader"><button type="button" id="readbtn">▶ Sesli oku</button><button type="button" id="restartbtn" class="alt" hidden data-t="⟲ Baştan başla">⟲ Baştan başla</button><button type="button" id="followbtn" class="alt" hidden data-t="⤓ Okunan yere git">⤓ Okunan yere git</button><label><input type="checkbox" id="slow"> <span data-t="Yavaş">Yavaş</span></label><span class="sync" id="syncbox" hidden>Vurgu <button type="button" class="mini" id="syncm" aria-label="Vurguyu geri al">‹</button><b id="syncv">0</b><button type="button" class="mini" id="syncp" aria-label="Vurguyu öne al">›</button></span><span class="st" id="readst" aria-live="polite"></span></div>
+    <article id="story" lang="de"></article>
+    <p class="hint" data-t="Kapatmak için boş bir yere dokun.">Kapatmak için boş bir yere dokun.</p>
+  </section>
+
+  <section class="panel" id="p-gramer" role="tabpanel" aria-labelledby="t-gramer" hidden>
+    <div data-lang="tr"><div class="card">
+      <h2>Zweiteilige Konnektoren</h2>
+      <p>İkili bağlaçlar iki parçadan oluşur ve cümledeki öğeleri birbirine bağlar. Bazıları eşit öğeleri (sowohl … als auch), bazıları zıtlık (zwar … aber) veya artan ilişki (je … desto) kurar. <b>während</b> hem zamansal (eşzamanlılık) hem de karşıtlık (oysa) anlamı taşır.</p>
+      <div class="tablewrap"><table><thead><tr><th>Konnektor</th><th>Yapı / Anlam</th><th>Hikâyeden örnek</th></tr></thead><tbody>
+        <tr><td>sowohl … als auch</td><td>hem … hem de</td><td><em>Sowohl handwerkliches Geschick als auch ein gutes räumliches Vorstellungsvermögen</em> sind gefragt.</td></tr>
+        <tr><td>weder … noch</td><td>ne … ne de</td><td>Er würde <em>weder sein jetziges Gehalt noch seine Sicherheit</em> behalten.</td></tr>
+        <tr><td>nicht nur … sondern auch</td><td>sadece … değil, aynı zamanda</td><td>Priya ist <em>nicht nur seine Kollegin, sondern auch seine engste Vertraute</em> geworden.</td></tr>
+        <tr><td>entweder … oder</td><td>ya … ya da</td><td><em>Entweder du gehst den Schritt jetzt, oder du sitzt</em> mit vierzig immer noch hier.</td></tr>
+        <tr><td>zwar … aber</td><td>gerçi … ama</td><td>Die Arbeit ist <em>zwar sicher, aber sie ist auch jeden Tag gleich</em>.</td></tr>
+        <tr><td>einerseits … andererseits</td><td>bir yandan … öte yandan</td><td><em>Einerseits</em> will ich etwas machen, das mich erfüllt, <em>andererseits</em> habe ich Angst.</td></tr>
+        <tr><td>je … desto</td><td>ne kadar … o kadar</td><td><em>Je länger</em> er darüber nachdenkt, <em>desto klarer</em> wird ihm, dass …</td></tr>
+        <tr><td>während (zamansal)</td><td>-iken (eşzamanlı)</td><td><em>Während er unter der Woche Zahlen in Tabellen tippt</em>, baut Fabian am Wochenende Möbel.</td></tr>
+        <tr><td>während (karşıtlık)</td><td>oysa (zıtlık)</td><td><em>Während seine ehemaligen Kollegen in der Kantine sitzen</em>, schleift Fabian sein erstes Werkstück.</td></tr>
+      </tbody></table></div>
+      <p>Püf noktası: <b>während</b> iki anlam taşır. Birincisi zamansal: iki eylem aynı anda olur. İkincisi karşıtlık: iki durum birbirine zıttır. Bağlam hangisi olduğunu gösterir.</p>
+    </div>
+    </div>
+    <div data-lang="en" hidden><div class="card">
+      <h2>Zweiteilige Konnektoren</h2>
+      <p>Two-part connectors consist of two elements that link parts of a sentence. Some connect equal elements (sowohl … als auch), some express contrast (zwar … aber) or a proportional relationship (je … desto). <b>während</b> can be both temporal (simultaneous) and contrastive (whereas).</p>
+      <div class="tablewrap"><table><thead><tr><th>Connector</th><th>Structure / Meaning</th><th>Example from the story</th></tr></thead><tbody>
+        <tr><td>sowohl … als auch</td><td>both … and</td><td><em>Sowohl handwerkliches Geschick als auch ein gutes räumliches Vorstellungsvermögen</em> sind gefragt.</td></tr>
+        <tr><td>weder … noch</td><td>neither … nor</td><td>Er würde <em>weder sein jetziges Gehalt noch seine Sicherheit</em> behalten.</td></tr>
+        <tr><td>nicht nur … sondern auch</td><td>not only … but also</td><td>Priya ist <em>nicht nur seine Kollegin, sondern auch seine engste Vertraute</em> geworden.</td></tr>
+        <tr><td>entweder … oder</td><td>either … or</td><td><em>Entweder du gehst den Schritt jetzt, oder du sitzt</em> mit vierzig immer noch hier.</td></tr>
+        <tr><td>zwar … aber</td><td>admittedly … but</td><td>Die Arbeit ist <em>zwar sicher, aber sie ist auch jeden Tag gleich</em>.</td></tr>
+        <tr><td>einerseits … andererseits</td><td>on one hand … on the other</td><td><em>Einerseits</em> will ich etwas machen, das mich erfüllt, <em>andererseits</em> habe ich Angst.</td></tr>
+        <tr><td>je … desto</td><td>the more … the more</td><td><em>Je länger</em> er darüber nachdenkt, <em>desto klarer</em> wird ihm, dass …</td></tr>
+        <tr><td>während (temporal)</td><td>while (simultaneous)</td><td><em>Während er unter der Woche Zahlen in Tabellen tippt</em>, baut Fabian am Wochenende Möbel.</td></tr>
+        <tr><td>während (contrastive)</td><td>whereas (contrast)</td><td><em>Während seine ehemaligen Kollegen in der Kantine sitzen</em>, schleift Fabian sein erstes Werkstück.</td></tr>
+      </tbody></table></div>
+      <p>Tip: <b>während</b> has two meanings. The first is temporal: two actions happen at the same time. The second is contrastive: two situations are opposed. Context shows which one it is.</p>
+    </div>
+    </div>
+    <div data-lang="es" hidden><div class="card">
+      <h2>Zweiteilige Konnektoren</h2>
+      <p>Los conectores bipartitos constan de dos elementos que enlazan partes de una oración. Algunos conectan elementos iguales (sowohl … als auch), otros expresan contraste (zwar … aber) o una relación proporcional (je … desto). <b>während</b> puede ser temporal (simultáneo) o adversativo (mientras que).</p>
+      <div class="tablewrap"><table><thead><tr><th>Conector</th><th>Estructura / Significado</th><th>Ejemplo de la historia</th></tr></thead><tbody>
+        <tr><td>sowohl … als auch</td><td>tanto … como</td><td><em>Sowohl handwerkliches Geschick als auch ein gutes räumliches Vorstellungsvermögen</em> sind gefragt.</td></tr>
+        <tr><td>weder … noch</td><td>ni … ni</td><td>Er würde <em>weder sein jetziges Gehalt noch seine Sicherheit</em> behalten.</td></tr>
+        <tr><td>nicht nur … sondern auch</td><td>no solo … sino también</td><td>Priya ist <em>nicht nur seine Kollegin, sondern auch seine engste Vertraute</em> geworden.</td></tr>
+        <tr><td>entweder … oder</td><td>o … o</td><td><em>Entweder du gehst den Schritt jetzt, oder du sitzt</em> mit vierzig immer noch hier.</td></tr>
+        <tr><td>zwar … aber</td><td>ciertamente … pero</td><td>Die Arbeit ist <em>zwar sicher, aber sie ist auch jeden Tag gleich</em>.</td></tr>
+        <tr><td>einerseits … andererseits</td><td>por un lado … por otro</td><td><em>Einerseits</em> will ich etwas machen, das mich erfüllt, <em>andererseits</em> habe ich Angst.</td></tr>
+        <tr><td>je … desto</td><td>cuanto más … más</td><td><em>Je länger</em> er darüber nachdenkt, <em>desto klarer</em> wird ihm, dass …</td></tr>
+        <tr><td>während (temporal)</td><td>mientras (simultáneo)</td><td><em>Während er unter der Woche Zahlen in Tabellen tippt</em>, baut Fabian am Wochenende Möbel.</td></tr>
+        <tr><td>während (adversativo)</td><td>mientras que (contraste)</td><td><em>Während seine ehemaligen Kollegen in der Kantine sitzen</em>, schleift Fabian sein erstes Werkstück.</td></tr>
+      </tbody></table></div>
+      <p>Truco: <b>während</b> tiene dos significados. El primero es temporal: dos acciones ocurren al mismo tiempo. El segundo es adversativo: dos situaciones se oponen. El contexto muestra cuál es.</p>
+    </div>
+    </div>
+    <div data-lang="ru" hidden><div class="card">
+      <h2>Zweiteilige Konnektoren</h2>
+      <p>Двойные союзы состоят из двух частей и соединяют элементы предложения. Одни соединяют равноправные элементы (sowohl … als auch), другие выражают противопоставление (zwar … aber) или пропорциональную связь (je … desto). <b>während</b> может быть как временным (одновременность), так и противительным (тогда как).</p>
+      <div class="tablewrap"><table><thead><tr><th>Союз</th><th>Структура / Значение</th><th>Пример из рассказа</th></tr></thead><tbody>
+        <tr><td>sowohl … als auch</td><td>как … так и</td><td><em>Sowohl handwerkliches Geschick als auch ein gutes räumliches Vorstellungsvermögen</em> sind gefragt.</td></tr>
+        <tr><td>weder … noch</td><td>ни … ни</td><td>Er würde <em>weder sein jetziges Gehalt noch seine Sicherheit</em> behalten.</td></tr>
+        <tr><td>nicht nur … sondern auch</td><td>не только … но и</td><td>Priya ist <em>nicht nur seine Kollegin, sondern auch seine engste Vertraute</em> geworden.</td></tr>
+        <tr><td>entweder … oder</td><td>или … или</td><td><em>Entweder du gehst den Schritt jetzt, oder du sitzt</em> mit vierzig immer noch hier.</td></tr>
+        <tr><td>zwar … aber</td><td>хотя … но</td><td>Die Arbeit ist <em>zwar sicher, aber sie ist auch jeden Tag gleich</em>.</td></tr>
+        <tr><td>einerseits … andererseits</td><td>с одной стороны … с другой</td><td><em>Einerseits</em> will ich etwas machen, das mich erfüllt, <em>andererseits</em> habe ich Angst.</td></tr>
+        <tr><td>je … desto</td><td>чем … тем</td><td><em>Je länger</em> er darüber nachdenkt, <em>desto klarer</em> wird ihm, dass …</td></tr>
+        <tr><td>während (временное)</td><td>пока (одновременность)</td><td><em>Während er unter der Woche Zahlen in Tabellen tippt</em>, baut Fabian am Wochenende Möbel.</td></tr>
+        <tr><td>während (противительное)</td><td>тогда как (контраст)</td><td><em>Während seine ehemaligen Kollegen in der Kantine sitzen</em>, schleift Fabian sein erstes Werkstück.</td></tr>
+      </tbody></table></div>
+      <p>Подсказка: <b>während</b> имеет два значения. Первое — временное: два действия происходят одновременно. Второе — противительное: две ситуации противопоставляются. Контекст показывает, какое из них.</p>
+    </div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-kelimeler" role="tabpanel" aria-labelledby="t-kelimeler" hidden>
+    <div data-lang="tr"><div class="card">
+      <h2>Kelime listesi</h2>
+      <div class="tablewrap"><table><thead><tr><th>Almanca</th><th>Türkçe</th><th>Örnek / not</th></tr></thead><tbody>
+        <tr><td><span class="de">die Buchhaltung</span></td><td>muhasebe</td><td><span class="de">in der Buchhaltung arbeiten</span></td></tr>
+        <tr><td><span class="de">sich bewerben (bewirbt sich, hat sich beworben)</span></td><td>iş başvurusu yapmak</td><td><span class="de">sich um eine Stelle bewerben</span></td></tr>
+        <tr><td><span class="de">die Bewerbung, -en</span></td><td>başvuru, iş başvurusu</td><td><span class="de">eine Bewerbung schreiben</span></td></tr>
+        <tr><td><span class="de">das Bewerbungsgespräch, -e</span></td><td>iş görüşmesi</td><td><span class="de">zum Bewerbungsgespräch eingeladen werden</span></td></tr>
+        <tr><td><span class="de">die Ausbildung, -en</span></td><td>mesleki eğitim</td><td><span class="de">eine Ausbildung zum Tischler machen</span></td></tr>
+        <tr><td><span class="de">der/die Auszubildende, -n</span></td><td>çırak, stajyer</td><td><span class="de">kurz: der/die Azubi</span></td></tr>
+        <tr><td><span class="de">die Berufserfahrung</span></td><td>iş deneyimi</td><td><span class="de">keine Berufserfahrung haben</span></td></tr>
+        <tr><td><span class="de">die Voraussetzung, -en</span></td><td>ön koşul, gereksinim</td><td><span class="de">die Voraussetzungen erfüllen</span></td></tr>
+        <tr><td><span class="de">das Einkommen, -</span></td><td>gelir</td><td><span class="de">ein gutes Einkommen haben</span></td></tr>
+        <tr><td><span class="de">die Arbeitszeit, -en</span></td><td>çalışma saati</td><td><span class="de">flexible Arbeitszeiten</span></td></tr>
+        <tr><td><span class="de">die Absage, -n</span></td><td>red cevabı</td><td><span class="de">karşıtı: die Zusage</span></td></tr>
+        <tr><td><span class="de">das Engagement</span></td><td>kararlılık, bağlılık</td><td><span class="de">viel Engagement zeigen</span></td></tr>
+        <tr><td><span class="de">das Verantwortungsbewusstsein</span></td><td>sorumluluk bilinci</td><td></td></tr>
+        <tr><td><span class="de">die Kreativität</span></td><td>yaratıcılık</td><td></td></tr>
+        <tr><td><span class="de">die Leidenschaft, -en</span></td><td>tutku</td><td><span class="de">mit Leidenschaft arbeiten</span></td></tr>
+        <tr><td><span class="de">lustlos</span></td><td>isteksiz, hevessiz</td><td><span class="de">lustlos aussehen</span></td></tr>
+        <tr><td><span class="de">die Tischlerei, -en</span></td><td>marangozhane</td><td></td></tr>
+        <tr><td><span class="de">das Handwerk, -e</span></td><td>zanaat, el işçiliği</td><td><span class="de">ein Handwerk erlernen</span></td></tr>
+        <tr><td><span class="de">der Einfallsreichtum</span></td><td>buluşçuluk, yaratıcı fikirler</td><td></td></tr>
+        <tr><td><span class="de">bereuen</span></td><td>pişman olmak</td><td><span class="de">eine Entscheidung bereuen</span></td></tr>
+      </tbody></table></div>
+    </div>
+    </div>
+    <div data-lang="en" hidden><div class="card">
+      <h2>Word list</h2>
+      <div class="tablewrap"><table><thead><tr><th>German</th><th>English</th><th>Example / note</th></tr></thead><tbody>
+        <tr><td><span class="de">die Buchhaltung</span></td><td>accounting</td><td><span class="de">in der Buchhaltung arbeiten</span></td></tr>
+        <tr><td><span class="de">sich bewerben (bewirbt sich, hat sich beworben)</span></td><td>to apply for a job</td><td><span class="de">sich um eine Stelle bewerben</span></td></tr>
+        <tr><td><span class="de">die Bewerbung, -en</span></td><td>job application</td><td><span class="de">eine Bewerbung schreiben</span></td></tr>
+        <tr><td><span class="de">das Bewerbungsgespräch, -e</span></td><td>job interview</td><td><span class="de">zum Bewerbungsgespräch eingeladen werden</span></td></tr>
+        <tr><td><span class="de">die Ausbildung, -en</span></td><td>vocational training</td><td><span class="de">eine Ausbildung zum Tischler machen</span></td></tr>
+        <tr><td><span class="de">der/die Auszubildende, -n</span></td><td>apprentice, trainee</td><td><span class="de">short: der/die Azubi</span></td></tr>
+        <tr><td><span class="de">die Berufserfahrung</span></td><td>work experience</td><td><span class="de">keine Berufserfahrung haben</span></td></tr>
+        <tr><td><span class="de">die Voraussetzung, -en</span></td><td>requirement, prerequisite</td><td><span class="de">die Voraussetzungen erfüllen</span></td></tr>
+        <tr><td><span class="de">das Einkommen, -</span></td><td>income</td><td><span class="de">ein gutes Einkommen haben</span></td></tr>
+        <tr><td><span class="de">die Arbeitszeit, -en</span></td><td>working hours</td><td><span class="de">flexible Arbeitszeiten</span></td></tr>
+        <tr><td><span class="de">die Absage, -n</span></td><td>rejection</td><td><span class="de">opposite: die Zusage</span></td></tr>
+        <tr><td><span class="de">das Engagement</span></td><td>commitment, dedication</td><td><span class="de">viel Engagement zeigen</span></td></tr>
+        <tr><td><span class="de">das Verantwortungsbewusstsein</span></td><td>sense of responsibility</td><td></td></tr>
+        <tr><td><span class="de">die Kreativität</span></td><td>creativity</td><td></td></tr>
+        <tr><td><span class="de">die Leidenschaft, -en</span></td><td>passion</td><td><span class="de">mit Leidenschaft arbeiten</span></td></tr>
+        <tr><td><span class="de">lustlos</span></td><td>listless, unenthusiastic</td><td><span class="de">lustlos aussehen</span></td></tr>
+        <tr><td><span class="de">die Tischlerei, -en</span></td><td>carpentry workshop</td><td></td></tr>
+        <tr><td><span class="de">das Handwerk, -e</span></td><td>craft, trade</td><td><span class="de">ein Handwerk erlernen</span></td></tr>
+        <tr><td><span class="de">der Einfallsreichtum</span></td><td>inventiveness, resourcefulness</td><td></td></tr>
+        <tr><td><span class="de">bereuen</span></td><td>to regret</td><td><span class="de">eine Entscheidung bereuen</span></td></tr>
+      </tbody></table></div>
+    </div>
+    </div>
+    <div data-lang="es" hidden><div class="card">
+      <h2>Lista de palabras</h2>
+      <div class="tablewrap"><table><thead><tr><th>Alemán</th><th>Español</th><th>Ejemplo / nota</th></tr></thead><tbody>
+        <tr><td><span class="de">die Buchhaltung</span></td><td>contabilidad</td><td><span class="de">in der Buchhaltung arbeiten</span></td></tr>
+        <tr><td><span class="de">sich bewerben (bewirbt sich, hat sich beworben)</span></td><td>solicitar un empleo</td><td><span class="de">sich um eine Stelle bewerben</span></td></tr>
+        <tr><td><span class="de">die Bewerbung, -en</span></td><td>solicitud de empleo</td><td><span class="de">eine Bewerbung schreiben</span></td></tr>
+        <tr><td><span class="de">das Bewerbungsgespräch, -e</span></td><td>entrevista de trabajo</td><td><span class="de">zum Bewerbungsgespräch eingeladen werden</span></td></tr>
+        <tr><td><span class="de">die Ausbildung, -en</span></td><td>formación profesional</td><td><span class="de">eine Ausbildung zum Tischler machen</span></td></tr>
+        <tr><td><span class="de">der/die Auszubildende, -n</span></td><td>aprendiz</td><td><span class="de">abreviado: der/die Azubi</span></td></tr>
+        <tr><td><span class="de">die Berufserfahrung</span></td><td>experiencia laboral</td><td><span class="de">keine Berufserfahrung haben</span></td></tr>
+        <tr><td><span class="de">die Voraussetzung, -en</span></td><td>requisito previo</td><td><span class="de">die Voraussetzungen erfüllen</span></td></tr>
+        <tr><td><span class="de">das Einkommen, -</span></td><td>ingresos</td><td><span class="de">ein gutes Einkommen haben</span></td></tr>
+        <tr><td><span class="de">die Arbeitszeit, -en</span></td><td>horario de trabajo</td><td><span class="de">flexible Arbeitszeiten</span></td></tr>
+        <tr><td><span class="de">die Absage, -n</span></td><td>rechazo</td><td><span class="de">lo contrario: die Zusage</span></td></tr>
+        <tr><td><span class="de">das Engagement</span></td><td>compromiso, dedicación</td><td><span class="de">viel Engagement zeigen</span></td></tr>
+        <tr><td><span class="de">das Verantwortungsbewusstsein</span></td><td>sentido de responsabilidad</td><td></td></tr>
+        <tr><td><span class="de">die Kreativität</span></td><td>creatividad</td><td></td></tr>
+        <tr><td><span class="de">die Leidenschaft, -en</span></td><td>pasión</td><td><span class="de">mit Leidenschaft arbeiten</span></td></tr>
+        <tr><td><span class="de">lustlos</span></td><td>apático, sin ganas</td><td><span class="de">lustlos aussehen</span></td></tr>
+        <tr><td><span class="de">die Tischlerei, -en</span></td><td>taller de carpintería</td><td></td></tr>
+        <tr><td><span class="de">das Handwerk, -e</span></td><td>oficio, artesanía</td><td><span class="de">ein Handwerk erlernen</span></td></tr>
+        <tr><td><span class="de">der Einfallsreichtum</span></td><td>inventiva, ingenio</td><td></td></tr>
+        <tr><td><span class="de">bereuen</span></td><td>arrepentirse</td><td><span class="de">eine Entscheidung bereuen</span></td></tr>
+      </tbody></table></div>
+    </div>
+    </div>
+    <div data-lang="ru" hidden><div class="card">
+      <h2>Список слов</h2>
+      <div class="tablewrap"><table><thead><tr><th>Немецкий</th><th>Русский</th><th>Пример / примечание</th></tr></thead><tbody>
+        <tr><td><span class="de">die Buchhaltung</span></td><td>бухгалтерия</td><td><span class="de">in der Buchhaltung arbeiten</span></td></tr>
+        <tr><td><span class="de">sich bewerben (bewirbt sich, hat sich beworben)</span></td><td>подавать заявку на работу</td><td><span class="de">sich um eine Stelle bewerben</span></td></tr>
+        <tr><td><span class="de">die Bewerbung, -en</span></td><td>заявка на работу</td><td><span class="de">eine Bewerbung schreiben</span></td></tr>
+        <tr><td><span class="de">das Bewerbungsgespräch, -e</span></td><td>собеседование</td><td><span class="de">zum Bewerbungsgespräch eingeladen werden</span></td></tr>
+        <tr><td><span class="de">die Ausbildung, -en</span></td><td>профессиональное обучение</td><td><span class="de">eine Ausbildung zum Tischler machen</span></td></tr>
+        <tr><td><span class="de">der/die Auszubildende, -n</span></td><td>ученик, стажёр</td><td><span class="de">сокращённо: der/die Azubi</span></td></tr>
+        <tr><td><span class="de">die Berufserfahrung</span></td><td>профессиональный опыт</td><td><span class="de">keine Berufserfahrung haben</span></td></tr>
+        <tr><td><span class="de">die Voraussetzung, -en</span></td><td>предпосылка, требование</td><td><span class="de">die Voraussetzungen erfüllen</span></td></tr>
+        <tr><td><span class="de">das Einkommen, -</span></td><td>доход</td><td><span class="de">ein gutes Einkommen haben</span></td></tr>
+        <tr><td><span class="de">die Arbeitszeit, -en</span></td><td>рабочие часы</td><td><span class="de">flexible Arbeitszeiten</span></td></tr>
+        <tr><td><span class="de">die Absage, -n</span></td><td>отказ</td><td><span class="de">противоположное: die Zusage</span></td></tr>
+        <tr><td><span class="de">das Engagement</span></td><td>увлечённость, целеустремлённость</td><td><span class="de">viel Engagement zeigen</span></td></tr>
+        <tr><td><span class="de">das Verantwortungsbewusstsein</span></td><td>чувство ответственности</td><td></td></tr>
+        <tr><td><span class="de">die Kreativität</span></td><td>креативность</td><td></td></tr>
+        <tr><td><span class="de">die Leidenschaft, -en</span></td><td>страсть, увлечение</td><td><span class="de">mit Leidenschaft arbeiten</span></td></tr>
+        <tr><td><span class="de">lustlos</span></td><td>вялый, безучастный</td><td><span class="de">lustlos aussehen</span></td></tr>
+        <tr><td><span class="de">die Tischlerei, -en</span></td><td>столярная мастерская</td><td></td></tr>
+        <tr><td><span class="de">das Handwerk, -e</span></td><td>ремесло</td><td><span class="de">ein Handwerk erlernen</span></td></tr>
+        <tr><td><span class="de">der Einfallsreichtum</span></td><td>изобретательность</td><td></td></tr>
+        <tr><td><span class="de">bereuen</span></td><td>сожалеть</td><td><span class="de">eine Entscheidung bereuen</span></td></tr>
+      </tbody></table></div>
+    </div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-alistirmalar" role="tabpanel" aria-labelledby="t-alistirmalar" hidden>
+    <div data-lang="tr"><div class="card"><div class="ex"><h3>A. Eksik bağlacı tamamla</h3><p class="task">İkili bağlacın ikinci parçasını yaz.</p><ol>
+      <li><span class="de">Fabian hat zwar eine sichere Stelle, ______ die Arbeit macht ihm keinen Spaß.</span><div class="ans">aber</div></li>
+      <li><span class="de">Er kann sowohl gut mit Holz arbeiten ______ kreativ planen.</span><div class="ans">als auch</div></li>
+      <li><span class="de">Priya ist nicht nur seine Kollegin, ______ auch seine beste Freundin.</span><div class="ans">sondern</div></li>
+      <li><span class="de">Je mehr Absagen er bekommt, ______ unsicherer wird er.</span><div class="ans">desto</div></li>
+      <li><span class="de">Er hat weder die Ausbildung ______ die Berufserfahrung.</span><div class="ans">noch</div></li>
+    </ol><button type="button" class="toggle">Çözümü göster</button></div><div class="ex"><h3>B. İki cümleyi verilen bağlaçla birleştir</h3><p class="task"></p><ol>
+      <li><span class="de">Fabian arbeitet in der Firma. Er baut am Wochenende Möbel. (während)</span><div class="ans">Während Fabian in der Firma arbeitet, baut er am Wochenende Möbel.</div></li>
+      <li><span class="de">Die Arbeitszeiten sind lang. Das Einkommen ist gering. (einerseits … andererseits)</span><div class="ans">Einerseits sind die Arbeitszeiten lang, andererseits ist das Einkommen gering.</div></li>
+      <li><span class="de">Fabian hat keine Erfahrung. Er bringt eine neue Perspektive mit. (zwar … aber)</span><div class="ans">Fabian hat zwar keine Erfahrung, aber er bringt eine neue Perspektive mit.</div></li>
+    </ol><button type="button" class="toggle">Çözümü göster</button></div><div class="ex"><h3>C. „während": zamansal mı, karşıtlık mı?</h3><p class="task">Her cümlede „während"ın işlevini belirle.</p><ol>
+      <li><span class="de">Während Fabian arbeitet, hört er Musik.</span><div class="ans">Zamansal (eşzamanlı): aynı anda müzik dinliyor.</div></li>
+      <li><span class="de">Während seine Kollegen feiern, lernt Fabian für die Prüfung.</span><div class="ans">Karşıtlık: meslektaşları eğlenirken o ders çalışıyor.</div></li>
+      <li><span class="de">Während der Mittagspause geht er spazieren.</span><div class="ans">Zamansal: öğle arasında yürüyüşe çıkıyor.</div></li>
+      <li><span class="de">Während Priya das Gehalt wichtig findet, zählt für Fabian die Zufriedenheit.</span><div class="ans">Karşıtlık: Priya'nın maaşı önemsemesi ile Fabian'ın memnuniyete bakması zıt.</div></li>
+    </ol><button type="button" class="toggle">Çözümü göster</button></div><div class="ex"><h3>D. Hatayı bul ve düzelt</h3><p class="task"></p><ol>
+      <li><span class="de">Sowohl das Gehalt als die Arbeitszeiten sind gut.</span><div class="ans">Sowohl das Gehalt als auch die Arbeitszeiten sind gut.</div></li>
+      <li><span class="de">Je mehr er übt, je besser wird er.</span><div class="ans">Je mehr er übt, desto besser wird er.</div></li>
+      <li><span class="de">Er will nicht nur eine Ausbildung, aber auch einen guten Meister.</span><div class="ans">Er will nicht nur eine Ausbildung, sondern auch einen guten Meister.</div></li>
+    </ol><button type="button" class="toggle">Çözümü göster</button></div>
+      <div class="ex"><h3>E. Yaz</h3><p class="task">Senin için ideal iş nasıl olmalı? 5–6 cümle yaz; en az iki farklı ikili bağlaç (örn. sowohl … als auch, zwar … aber, je … desto) ve bir „während" kullan.</p></div>
+    </div>
+    </div>
+    <div data-lang="en" hidden><div class="card"><div class="ex"><h3>A. Complete the missing connector</h3><p class="task">Write the second part of the two-part connector.</p><ol>
+      <li><span class="de">Fabian hat zwar eine sichere Stelle, ______ die Arbeit macht ihm keinen Spaß.</span><div class="ans">aber</div></li>
+      <li><span class="de">Er kann sowohl gut mit Holz arbeiten ______ kreativ planen.</span><div class="ans">als auch</div></li>
+      <li><span class="de">Priya ist nicht nur seine Kollegin, ______ auch seine beste Freundin.</span><div class="ans">sondern</div></li>
+      <li><span class="de">Je mehr Absagen er bekommt, ______ unsicherer wird er.</span><div class="ans">desto</div></li>
+      <li><span class="de">Er hat weder die Ausbildung ______ die Berufserfahrung.</span><div class="ans">noch</div></li>
+    </ol><button type="button" class="toggle">Show solution</button></div><div class="ex"><h3>B. Connect two sentences using the given connector</h3><p class="task"></p><ol>
+      <li><span class="de">Fabian arbeitet in der Firma. Er baut am Wochenende Möbel. (während)</span><div class="ans">Während Fabian in der Firma arbeitet, baut er am Wochenende Möbel.</div></li>
+      <li><span class="de">Die Arbeitszeiten sind lang. Das Einkommen ist gering. (einerseits … andererseits)</span><div class="ans">Einerseits sind die Arbeitszeiten lang, andererseits ist das Einkommen gering.</div></li>
+      <li><span class="de">Fabian hat keine Erfahrung. Er bringt eine neue Perspektive mit. (zwar … aber)</span><div class="ans">Fabian hat zwar keine Erfahrung, aber er bringt eine neue Perspektive mit.</div></li>
+    </ol><button type="button" class="toggle">Show solution</button></div><div class="ex"><h3>C. „während": temporal or contrastive?</h3><p class="task">Determine the function of „während" in each sentence.</p><ol>
+      <li><span class="de">Während Fabian arbeitet, hört er Musik.</span><div class="ans">Temporal (simultaneous): he listens to music at the same time.</div></li>
+      <li><span class="de">Während seine Kollegen feiern, lernt Fabian für die Prüfung.</span><div class="ans">Contrastive: his colleagues celebrate while he studies.</div></li>
+      <li><span class="de">Während der Mittagspause geht er spazieren.</span><div class="ans">Temporal: he goes for a walk during the lunch break.</div></li>
+      <li><span class="de">Während Priya das Gehalt wichtig findet, zählt für Fabian die Zufriedenheit.</span><div class="ans">Contrastive: Priya values salary, whereas Fabian values satisfaction.</div></li>
+    </ol><button type="button" class="toggle">Show solution</button></div><div class="ex"><h3>D. Find and correct the mistake</h3><p class="task"></p><ol>
+      <li><span class="de">Sowohl das Gehalt als die Arbeitszeiten sind gut.</span><div class="ans">Sowohl das Gehalt als auch die Arbeitszeiten sind gut.</div></li>
+      <li><span class="de">Je mehr er übt, je besser wird er.</span><div class="ans">Je mehr er übt, desto besser wird er.</div></li>
+      <li><span class="de">Er will nicht nur eine Ausbildung, aber auch einen guten Meister.</span><div class="ans">Er will nicht nur eine Ausbildung, sondern auch einen guten Meister.</div></li>
+    </ol><button type="button" class="toggle">Show solution</button></div>
+      <div class="ex"><h3>E. Write</h3><p class="task">What would your ideal job look like? Write 5–6 sentences; use at least two different two-part connectors (e.g. sowohl … als auch, zwar … aber, je … desto) and one „während".</p></div>
+    </div>
+    </div>
+    <div data-lang="es" hidden><div class="card"><div class="ex"><h3>A. Completa el conector que falta</h3><p class="task">Escribe la segunda parte del conector bipartito.</p><ol>
+      <li><span class="de">Fabian hat zwar eine sichere Stelle, ______ die Arbeit macht ihm keinen Spaß.</span><div class="ans">aber</div></li>
+      <li><span class="de">Er kann sowohl gut mit Holz arbeiten ______ kreativ planen.</span><div class="ans">als auch</div></li>
+      <li><span class="de">Priya ist nicht nur seine Kollegin, ______ auch seine beste Freundin.</span><div class="ans">sondern</div></li>
+      <li><span class="de">Je mehr Absagen er bekommt, ______ unsicherer wird er.</span><div class="ans">desto</div></li>
+      <li><span class="de">Er hat weder die Ausbildung ______ die Berufserfahrung.</span><div class="ans">noch</div></li>
+    </ol><button type="button" class="toggle">Mostrar solución</button></div><div class="ex"><h3>B. Une las dos frases con el conector indicado</h3><p class="task"></p><ol>
+      <li><span class="de">Fabian arbeitet in der Firma. Er baut am Wochenende Möbel. (während)</span><div class="ans">Während Fabian in der Firma arbeitet, baut er am Wochenende Möbel.</div></li>
+      <li><span class="de">Die Arbeitszeiten sind lang. Das Einkommen ist gering. (einerseits … andererseits)</span><div class="ans">Einerseits sind die Arbeitszeiten lang, andererseits ist das Einkommen gering.</div></li>
+      <li><span class="de">Fabian hat keine Erfahrung. Er bringt eine neue Perspektive mit. (zwar … aber)</span><div class="ans">Fabian hat zwar keine Erfahrung, aber er bringt eine neue Perspektive mit.</div></li>
+    </ol><button type="button" class="toggle">Mostrar solución</button></div><div class="ex"><h3>C. „während": ¿temporal o adversativo?</h3><p class="task">Determina la función de „während" en cada frase.</p><ol>
+      <li><span class="de">Während Fabian arbeitet, hört er Musik.</span><div class="ans">Temporal (simultáneo): escucha música al mismo tiempo.</div></li>
+      <li><span class="de">Während seine Kollegen feiern, lernt Fabian für die Prüfung.</span><div class="ans">Adversativo: sus compañeros celebran mientras él estudia.</div></li>
+      <li><span class="de">Während der Mittagspause geht er spazieren.</span><div class="ans">Temporal: pasea durante la pausa del almuerzo.</div></li>
+      <li><span class="de">Während Priya das Gehalt wichtig findet, zählt für Fabian die Zufriedenheit.</span><div class="ans">Adversativo: Priya valora el salario, mientras que Fabian valora la satisfacción.</div></li>
+    </ol><button type="button" class="toggle">Mostrar solución</button></div><div class="ex"><h3>D. Encuentra y corrige el error</h3><p class="task"></p><ol>
+      <li><span class="de">Sowohl das Gehalt als die Arbeitszeiten sind gut.</span><div class="ans">Sowohl das Gehalt als auch die Arbeitszeiten sind gut.</div></li>
+      <li><span class="de">Je mehr er übt, je besser wird er.</span><div class="ans">Je mehr er übt, desto besser wird er.</div></li>
+      <li><span class="de">Er will nicht nur eine Ausbildung, aber auch einen guten Meister.</span><div class="ans">Er will nicht nur eine Ausbildung, sondern auch einen guten Meister.</div></li>
+    </ol><button type="button" class="toggle">Mostrar solución</button></div>
+      <div class="ex"><h3>E. Escribe</h3><p class="task">¿Cómo sería tu trabajo ideal? Escribe 5–6 frases; usa al menos dos conectores bipartitos distintos (p. ej. sowohl … als auch, zwar … aber, je … desto) y un „während".</p></div>
+    </div>
+    </div>
+    <div data-lang="ru" hidden><div class="card"><div class="ex"><h3>A. Допиши недостающую часть союза</h3><p class="task">Напиши вторую часть двойного союза.</p><ol>
+      <li><span class="de">Fabian hat zwar eine sichere Stelle, ______ die Arbeit macht ihm keinen Spaß.</span><div class="ans">aber</div></li>
+      <li><span class="de">Er kann sowohl gut mit Holz arbeiten ______ kreativ planen.</span><div class="ans">als auch</div></li>
+      <li><span class="de">Priya ist nicht nur seine Kollegin, ______ auch seine beste Freundin.</span><div class="ans">sondern</div></li>
+      <li><span class="de">Je mehr Absagen er bekommt, ______ unsicherer wird er.</span><div class="ans">desto</div></li>
+      <li><span class="de">Er hat weder die Ausbildung ______ die Berufserfahrung.</span><div class="ans">noch</div></li>
+    </ol><button type="button" class="toggle">Показать ответы</button></div><div class="ex"><h3>B. Соедини два предложения данным союзом</h3><p class="task"></p><ol>
+      <li><span class="de">Fabian arbeitet in der Firma. Er baut am Wochenende Möbel. (während)</span><div class="ans">Während Fabian in der Firma arbeitet, baut er am Wochenende Möbel.</div></li>
+      <li><span class="de">Die Arbeitszeiten sind lang. Das Einkommen ist gering. (einerseits … andererseits)</span><div class="ans">Einerseits sind die Arbeitszeiten lang, andererseits ist das Einkommen gering.</div></li>
+      <li><span class="de">Fabian hat keine Erfahrung. Er bringt eine neue Perspektive mit. (zwar … aber)</span><div class="ans">Fabian hat zwar keine Erfahrung, aber er bringt eine neue Perspektive mit.</div></li>
+    </ol><button type="button" class="toggle">Показать ответы</button></div><div class="ex"><h3>C. „während": временное или противительное?</h3><p class="task">Определи функцию „während" в каждом предложении.</p><ol>
+      <li><span class="de">Während Fabian arbeitet, hört er Musik.</span><div class="ans">Временное (одновременность): он одновременно слушает музыку.</div></li>
+      <li><span class="de">Während seine Kollegen feiern, lernt Fabian für die Prüfung.</span><div class="ans">Противительное: коллеги празднуют, а он учится.</div></li>
+      <li><span class="de">Während der Mittagspause geht er spazieren.</span><div class="ans">Временное: он гуляет во время обеденного перерыва.</div></li>
+      <li><span class="de">Während Priya das Gehalt wichtig findet, zählt für Fabian die Zufriedenheit.</span><div class="ans">Противительное: Прия ценит зарплату, тогда как Фабиану важнее удовлетворённость.</div></li>
+    </ol><button type="button" class="toggle">Показать ответы</button></div><div class="ex"><h3>D. Найди и исправь ошибку</h3><p class="task"></p><ol>
+      <li><span class="de">Sowohl das Gehalt als die Arbeitszeiten sind gut.</span><div class="ans">Sowohl das Gehalt als auch die Arbeitszeiten sind gut.</div></li>
+      <li><span class="de">Je mehr er übt, je besser wird er.</span><div class="ans">Je mehr er übt, desto besser wird er.</div></li>
+      <li><span class="de">Er will nicht nur eine Ausbildung, aber auch einen guten Meister.</span><div class="ans">Er will nicht nur eine Ausbildung, sondern auch einen guten Meister.</div></li>
+    </ol><button type="button" class="toggle">Показать ответы</button></div>
+      <div class="ex"><h3>E. Напиши</h3><p class="task">Какой была бы твоя идеальная работа? Напиши 5–6 предложений; используй хотя бы два разных двойных союза (напр. sowohl … als auch, zwar … aber, je … desto) и один „während".</p></div>
+    </div>
+    </div>
+  </section>
+
+  <section class="panel mine-sec" id="p-kelimelerim" role="tabpanel" aria-labelledby="t-kelimelerim" hidden>
+    <div><h2 id="mine-h" data-t="Benim kelimelerim">Benim kelimelerim</h2><p class="note" id="savenote">Çizdiğin kelimeler yükleniyor…</p><div class="filebar" id="filebar" hidden><button type="button" id="fsave" data-t="Dosyaya kaydet">Dosyaya kaydet</button><button type="button" id="fload" data-t="Dosyadan yükle">Dosyadan yükle</button><input type="file" id="fin" accept=".js,.json" hidden></div></div>
+    <ul id="mylist"></ul>
+  </section>
+</main>
+<div id="pop" hidden role="dialog" aria-live="polite"></div>
+
+<script>
+const RULES={"zk1": ["zwar … aber", "İş zwar sicher (güvenli) ama aber her gün aynı: iki yönü birlikte verir, ikincisi beklenmedik."], "nns1": ["nicht nur … sondern auch", "Priya nicht nur (sadece değil) meslektaşı, sondern auch (aynı zamanda) en yakın sırdaşı."], "wt1": ["während (zamansal)", "Hafta içi tabloları doldururken (eşzamanlı) hafta sonu mobilya yapıyor."], "jd1": ["je … desto", "Ne kadar uzun düşünürse (je länger), o kadar net anlıyor (desto klarer)."], "saa1": ["sowohl … als auch", "Hem (sowohl) el becerisi hem de (als auch) uzamsal hayal gücü isteniyor."], "wn1": ["weder … noch", "Ne (weder) mevcut maaşını ne de (noch) güvencesini koruyabilir."], "ea1": ["einerseits … andererseits", "Bir yandan (einerseits) tatmin edici iş, öte yandan (andererseits) risk korkusu."], "eo1": ["entweder … oder", "Ya (entweder) şimdi adımı at, ya da (oder) kırkında hâlâ burada otur."], "wt2": ["während (zamansal)", "Cevap beklerken (eşzamanlı) ahşap türleri hakkında okuyor."], "jd2": ["je … desto", "Ne kadar çok red gelirse (je mehr), o kadar güvensizleşiyor (desto unsicherer)."], "zk2": ["zwar … aber", "Usta zwar sert ama aber her soruya vakit ayırıyor."], "zk3": ["zwar … aber", "Zwar zanaat deneyimi yok ama aber ilginç bir bakış açısı getiriyor."], "wt3": ["während (karşıtlık)", "Eski meslektaşları kantinde otururken (karşıtlık: während) Fabian kendi parçasını zımparalıyor."], "jd3": ["je … desto", "Elleriyle ne kadar çok çalışırsa (je mehr), o kadar memnun oluyor (desto zufriedener)."], "nns2": ["nicht nur … sondern auch", "Nicht nur doğru karar, sondern auch şimdiye kadar verdiği en iyi karar."]};
+
+const D={"seit": "-den beri (seit drei Jahren = üç yıldır)", "drei": "üç", "jahren": "yıl (das Jahr)", "arbeitet": "çalışıyor (arbeiten)", "fabian": "Fabian (erkek ismi)", "in": "-de, -da", "der": "belirli artikel (dişil / çoğul / eril Genitiv)", "buchhaltung": "muhasebe (die Buchhaltung)", "einer": "bir (dişil, Dativ/Genitiv)", "großen": "büyük", "firma": "şirket (die Firma)", "hamburg": "Hamburg (şehir)", "die": "belirli artikel (dişil / çoğul)", "arbeit": "iş (die Arbeit)", "ist": "-dir; ist … geworden = olmuştur", "zwar": "her ne kadar, gerçi (zwar … aber)", "sich": "kendini, kendine (dönüşlü zamir)", "sicher": "güvenli, emin", "aber": "ama, fakat", "auch": "de, da; bile", "jeden": "her", "tag": "gün (der Tag)", "gleich": "aynı", "morgens": "sabahları", "weg": "yol (der Weg)", "mittags": "öğleleri", "gleiche": "aynı", "gleichen": "aynı (çoğul)", "kantine": "yemekhane (die Kantine)", "abends": "akşamları", "tabellen": "tablolar (die Tabelle)", "manchmal": "bazen", "fragt": "soruyor (fragen)", "er": "o (erkek)", "ob": "-mı, -mi (soru bağlacı)", "das": "belirli artikel (nötr); bu", "alles": "her şey", "gewesen": "olmuş (sein'in Partizip II'si)", "sein": "olmak; onun", "soll": "gerekiyor mu (sollen)", "du": "sen", "siehst": "görünüyorsun (aussehen: siehst … aus)", "wieder": "yine", "so": "öyle, bu kadar", "lustlos": "isteksiz, hevessiz", "aus": "-den, -dan; aussehen = görünmek", "sagt": "diyor (sagen)", "seine": "onun (dişil)", "kollegin": "kadın meslektaş (die Kollegin)", "priya": "Priya (kadın ismi)", "mittagessen": "öğle yemeği (das Mittagessen)", "sie": "onlar; o (kadın)", "kennen": "tanıyorlar (kennen)", "dem": "belirli artikel (Dativ)", "ersten": "ilk", "arbeitstag": "iş günü (der Arbeitstag)", "und": "ve", "nicht": "değil", "nur": "sadece", "sondern": "bilakis, aksine (nicht … sondern = … değil, …)", "engste": "en yakın (eng)", "vertraute": "sırdaş, güvenilir dost (die Vertraute)", "geworden": "olmuş (werden'in Partizip II'si)", "hast": "sahipsin (haben)", "schon": "daha, zaten", "mal": "bir kez, hiç", "gedacht": "düşünmüş (denken)", "woanders": "başka bir yerde", "zu": "-mek/-mak; -e", "bewerben": "başvurmak, iş aramak (sich bewerben)", "redest": "konuşuyorsun (reden)", "doch": "ama, zaten, hani", "ständig": "sürekli", "wie": "nasıl, ne kadar", "gern": "severek, zevkle", "mit": "ile", "holz": "ahşap, tahta (das Holz)", "arbeitest": "çalışıyorsun (arbeiten)", "stimmt": "doğru (stimmen)", "während": "-iken, sırasında; oysa", "unter": "altında; unter der Woche = hafta içi", "woche": "hafta (die Woche)", "zahlen": "sayılar, rakamlar (die Zahl)", "tippt": "yazıyor, giriyor (tippen)", "baut": "yapıyor, inşa ediyor (bauen)", "am": "-de (an + dem); en (Superlativ)", "wochenende": "hafta sonu (das Wochenende)", "seiner": "onun (dişil / çoğul, Dativ/Genitiv)", "garage": "garaj (die Garage)", "regale": "raflar (das Regal)", "tische": "masalar (der Tisch)", "freunde": "arkadaşlar (der Freund)", "bewundern": "hayranlık duyuyorlar (bewundern)", "kreativität": "yaratıcılık (die Kreativität)", "den": "belirli artikel (eril, Akkusativ)", "einfallsreichtum": "buluşçuluk, yaratıcı fikirler (der Einfallsreichtum)", "stücke": "parçalar, yapıtlar (das Stück)", "je": "ne kadar (je … desto)", "länger": "daha uzun (süre) (lang)", "nachdenkt": "düşünüyor (nachdenken: denkt … nach)", "desto": "o kadar (je … desto)", "klarer": "daha net, daha açık (klar)", "wird": "oluyor (werden)", "ihm": "ona (eril, Dativ)", "dass": "-dığını, ki", "eigentliche": "asıl, gerçek", "leidenschaft": "tutku (die Leidenschaft)", "tischlerhandwerk": "marangozluk zanaatı (das Tischlerhandwerk)", "nächsten": "ertesi, bir sonraki", "abend": "akşam (der Abend)", "setzt": "oturtuyor; sich setzen = oturmak (setzen)", "laptop": "dizüstü bilgisayar (der Laptop)", "recherchiert": "araştırıyor (recherchieren)", "voraussetzungen": "ön koşullar, gereksinimler (die Voraussetzung)", "für": "için", "eine": "bir (dişil)", "ausbildung": "mesleki eğitim (die Ausbildung)", "zum": "-e, -a (zu + dem); … olmak için", "tischler": "marangoz (der Tischler)", "überraschen": "şaşırtıyor (überraschen)", "sowohl": "hem … hem de (sowohl … als auch)", "handwerkliches": "el işçiliğine ait (handwerklich)", "geschick": "beceri, hüner (das Geschick)", "als": "hem de (als auch); olarak; -dığı zaman", "ein": "bir", "gutes": "iyi", "räumliches": "uzamsal, mekânsal (räumlich)", "vorstellungsvermögen": "hayal gücü (das Vorstellungsvermögen)", "sind": "-dir (çoğul)", "gefragt": "aranan, istenen (fragen: gefragt sein = talep görmek)", "beides": "ikisi de", "hat": "yardımcı fiil; sahiptir (haben)", "trotzdem": "yine de", "zögert": "tereddüt ediyor (zögern)", "denn": "çünkü", "auszubildender": "çırak, stajyer (der Auszubildende)", "würde": "-ecekti (Konjunktiv II)", "weder": "ne … ne de (weder … noch)", "jetziges": "şu anki (jetzig)", "gehalt": "maaş (das Gehalt)", "noch": "ne de (weder … noch); hâlâ", "sicherheit": "güvence, güvenlik (die Sicherheit)", "behalten": "elinde tutmak, korumak", "einerseits": "bir yandan", "will": "istiyor (wollen)", "ich": "ben", "endlich": "nihayet, sonunda", "etwas": "bir şey", "machen": "yapmak", "erfüllt": "tatmin ediyor (erfüllen)", "andererseits": "öte yandan", "habe": "sahipim; yardımcı fiil (haben)", "angst": "korku (die Angst); Angst haben vor = -den korkmak", "vor": "-den önce; -den (korkmak)", "risiko": "risk (das Risiko)", "erzählt": "anlatıyor (erzählen)", "schüttelt": "sallıyor (schütteln); den Kopf schütteln = başını iki yana sallamak", "kopf": "baş, kafa (der Kopf)", "entweder": "ya (entweder … oder)", "gehst": "gidiyorsun, atıyorsun (gehen)", "schritt": "adım (der Schritt)", "jetzt": "şimdi", "oder": "ya da, veya", "sitzt": "oturuyorsun (sitzen)", "vierzig": "kırk", "immer": "hep, daima; immer noch = hâlâ", "hier": "burada", "bereust": "pişman oluyorsun (bereuen)", "klingt": "kulağa … geliyor (klingen)", "hart": "sert, acı", "weiß": "biliyor (wissen)", "recht": "haklı (recht haben = haklı olmak)", "schreibt": "yazıyor (schreiben)", "bewerbungen": "başvurular, iş başvuruları (die Bewerbung)", "an": "-e, -ya; -de", "tischlereien": "marangozhaneler (die Tischlerei)", "umgebung": "çevre, yakın bölge (die Umgebung)", "auf": "üzerinde; -e (beklemek)", "antworten": "cevaplar (die Antwort)", "wartet": "bekliyor (warten)", "liest": "okuyor (lesen)", "über": "hakkında, üzerinde", "holzarten": "ahşap türleri (die Holzart)", "werkzeuge": "aletler (das Werkzeug)", "verbindungstechniken": "birleştirme teknikleri (die Verbindungstechnik)", "erste": "ilk", "absage": "red cevabı (die Absage)", "kommt": "geliyor (kommen)", "nach": "-den sonra; -ya göre", "zwei": "iki", "wochen": "hafta (die Woche)", "zweite": "ikinci", "tischlerei": "marangozhane (die Tischlerei)", "antwortet": "cevap veriyor (antworten)", "gar": "hiç (gar nicht = hiç)", "mehr": "daha fazla; daha çok", "absagen": "red cevapları (die Absage)", "bekommt": "alıyor (bekommen)", "unsicherer": "daha güvensiz (unsicher)", "dann": "sonra, o zaman", "meldet": "haber veriyor (sich melden: meldet sich)", "meister": "usta (der Meister)", "eines": "bir (Genitiv)", "kleinen": "küçük", "betriebs": "işletme (der Betrieb, Genitiv)", "altona": "Altona (Hamburg'un bir semti)", "im": "-de, -da (in + dem)", "bewerbungsgespräch": "iş görüşmesi (das Bewerbungsgespräch)", "merkt": "fark ediyor (merken)", "sofort": "hemen", "stimmung": "atmosfer, ortam (die Stimmung)", "ganz": "tamamen", "anders": "farklı", "herr": "Bay (der Herr)", "koch": "Koch (soyadı)", "streng": "sert, katı", "nimmt": "alıyor; sich Zeit nehmen = vakit ayırmak (nehmen)", "zeit": "zaman (die Zeit)", "jede": "her", "frage": "soru (die Frage)", "haben": "sahip olmak; yardımcı fiil", "keine": "hiç, hiçbir … değil", "berufserfahrung": "iş deneyimi (die Berufserfahrung)", "handwerk": "zanaat, el işçiliği (das Handwerk)", "interessante": "ilginç", "perspektive": "bakış açısı (die Perspektive)", "suche": "arıyorum (suchen)", "jemanden": "birini", "engagement": "kararlılık, bağlılık (das Engagement)", "verantwortungsbewusstsein": "sorumluluk bilinci (das Verantwortungsbewusstsein)", "offenbar": "açıkça, belli ki", "ehemaligen": "eski (ehemalig)", "kollegen": "meslektaşlar (der Kollege)", "sitzen": "oturuyorlar (sitzen)", "schleift": "zımparalıyor (schleifen)", "monate": "ay (der Monat)", "später": "sonra", "erstes": "ilk", "eigenes": "kendi", "werkstück": "iş parçası (das Werkstück)", "arbeitszeiten": "çalışma saatleri (die Arbeitszeit)", "lang": "uzun", "einkommen": "gelir (das Einkommen)", "deutlich": "belirgin şekilde", "geringer": "daha az, daha düşük (gering)", "tut": "acıtıyor (wehtun: tut … weh)", "weh": "acı (wehtun: tut … weh = acıtıyor)", "händen": "eller (die Hand, Dativ çoğul)", "zufriedener": "daha memnun, daha mutlu (zufrieden)", "einem": "bir (Dativ)", "freitag": "cuma (der Freitag)", "ruft": "arıyor (anrufen: … ruft … an)", "lacht": "gülüyor (lachen)", "vermisse": "özlüyorum (vermissen)", "wache": "uyanıyorum (aufwachen: wache … auf)", "freue": "seviniyorum (sich freuen: freue mich)", "vorher": "önceden, eskiden", "nie": "hiçbir zaman, asla", "hält": "tutuyor; duraksamak (innehalten: hält … inne)", "kurz": "kısaca", "es": "o (nötr); bunu", "war": "idi (sein)", "richtige": "doğru", "entscheidung": "karar (die Entscheidung)", "beste": "en iyi (gut → besser → best)", "getroffen": "vermiş (treffen: eine Entscheidung treffen = karar vermek)"};
+
+const P=["Seit drei Jahren arbeitet Fabian in der __Buchhaltung__ einer großen Firma in Hamburg. Die Arbeit ist ==zwar sicher, aber sie{Bezug: die Arbeit} ist auch jeden Tag gleich==#zk1. Morgens der gleiche Weg, mittags die gleiche Kantine, abends die gleichen Tabellen. Manchmal fragt er sich{kendine (dönüşlü)}, ob das{bu (ilgi zamiri)} alles gewesen sein soll.", "„Du siehst wieder so __lustlos__ aus“, sagt seine Kollegin Priya beim{bei + dem} Mittagessen. Sie kennen sich{birbirlerini} seit dem ersten Arbeitstag, und Priya ist ==nicht nur seine Kollegin, sondern auch seine engste Vertraute==#nns1 geworden. „Hast du schon mal daran{bunun hakkında} gedacht, dich{kendini} woanders zu __bewerben__?“, fragt sie{o (kadın)}. „Du redest doch ständig davon{ondan, o konudan}, wie gern du mit Holz arbeitest.“", "Das stimmt. ==Während er unter der Woche Zahlen in Tabellen tippt==#wt1, baut Fabian am Wochenende in seiner Garage Regale und Tische. Seine Freunde bewundern die __Kreativität__ und den __Einfallsreichtum__ seiner Stücke. ==Je länger er darüber{bu konu hakkında} nachdenkt, desto klarer wird ihm==#jd1, dass seine eigentliche __Leidenschaft__ das Tischlerhandwerk ist.", "Am nächsten Abend setzt sich{kendini (dönüşlü)} Fabian an{-e, -nın başına} den Laptop und recherchiert. Die __Voraussetzungen__ für eine __Ausbildung__ zum Tischler überraschen ihn{onu}: ==Sowohl handwerkliches Geschick als auch ein gutes räumliches Vorstellungsvermögen==#saa1 sind{-dır (çoğul)} gefragt. Beides hat er. Trotzdem zögert er, denn als Auszubildender würde er ==weder sein jetziges Gehalt noch seine Sicherheit==#wn1 behalten.", "„==Einerseits will ich endlich etwas machen, das{ki o (ilgi zamiri)} mich{beni} erfüllt, andererseits habe ich Angst vor dem Risiko==#ea1“, erzählt er Priya am nächsten Tag. Sie schüttelt den Kopf: „==Entweder du gehst den Schritt jetzt, oder du sitzt mit vierzig immer noch hier==#eo1 und bereust es{bunu}.“ Das klingt hart, aber Fabian weiß, dass sie{o (kadın)} recht hat.", "Er schreibt drei __Bewerbungen__ an __Tischlereien__ in der Umgebung. ==Während er auf Antworten wartet==#wt2, liest er alles über Holzarten, Werkzeuge und Verbindungstechniken. Die erste Absage kommt nach zwei Wochen. Die zweite Tischlerei antwortet gar nicht. ==Je mehr Absagen er bekommt, desto unsicherer wird er==#jd2.", "Doch dann meldet sich{kendini (dönüşlü)} der Meister eines kleinen Betriebs in Altona. Im __Bewerbungsgespräch__ merkt Fabian sofort, dass die Stimmung hier ganz anders ist. Der Meister, Herr Koch, ==ist zwar streng, aber er nimmt sich Zeit==#zk2 für jede Frage. „Sie haben ==zwar keine __Berufserfahrung__ im Handwerk, aber dafür{ama bunun yerine} eine interessante Perspektive==#zk3“, sagt er. „Ich suche jemanden mit __Engagement__ und __Verantwortungsbewusstsein__, und das haben Sie offenbar beides.“", "==Während seine ehemaligen Kollegen in der Kantine sitzen==#wt3, schleift Fabian drei Monate später sein erstes eigenes Werkstück. Die __Arbeitszeiten__ sind lang, das __Einkommen__ ist deutlich geringer, und abends tut ihm{ona (Dativ)} alles weh. Aber ==je mehr er mit den Händen arbeitet, desto zufriedener wird er==#jd3.", "An einem Freitag ruft Priya an{anrufen'in ayrılan ön eki (ruft … an)}. „Und, bereust du es{bunu}?“ Fabian lacht. „Einerseits vermisse ich das Gehalt. Andererseits wache ich morgens auf{aufwachen'ın ayrılan ön eki (wacht … auf)} und freue mich{seviniyorum (sich freuen)} auf den Tag. Das war vorher nie so.“ Er hält kurz inne{innehalten'ın ayrılan ön eki (hält … inne = duraksamak)}. „Es war ==nicht nur die richtige Entscheidung, sondern auch die beste==#nns2, die{ki o (ilgi zamiri)} ich je getroffen habe.“"];
+
+const LANGS=["tr", "en", "es", "ru"];
+let LANG=(()=>{try{const v=localStorage.getItem("lang");return LANGS.includes(v)?v:"tr"}catch(e){return "tr"}})();
+const UI={"en": {"Hikâye": "Story", "Gramer": "Grammar", "Kelimeler": "Vocabulary", "Alıştırmalar": "Exercises", "Benim kelimelerim": "My words", "⟲ Baştan başla": "⟲ Start over", "⤓ Okunan yere git": "⤓ Go to current line", "Yavaş": "Slow", "sarı": "yellow", "„es“in görevi": "role of „es“", "altı çizili": "underlined", "bölümün önemli kelimesi": "key word of the chapter", "dalgalı": "wavy", "senin çizdiğin kelime": "a word you marked", "Kapatmak için boş bir yere dokun.": "Tap an empty spot to close.", "Çizdiğin kelimeler yükleniyor…": "Loading your words…", "Dosyaya kaydet": "Save to file", "Dosyadan yükle": "Load from file", "Henüz kelime yok. Bir kelimeye dokun ve „Altını çiz\"e bas.": "No words yet. Tap a word and press „Underline“.", "Bölüm kelimesi": "Chapter word", "Çizgiyi kaldır": "Remove underline", "Altını çiz": "Underline", "Çözümü gizle": "Hide answers", "Çözümü göster": "Show answers", "■ Durdur": "■ Stop", "▶ Kaldığı yerden devam et": "▶ Continue where you left off", "▶ Sesli oku": "▶ Read aloud", "Şu an çok fazla okuma yapıldı, biraz sonra tekrar dene.": "Too many read-alouds right now, try again in a moment.", "Okuma kesildi. „Kaldığı yerden devam et\" ile sürdürebilirsin.": "Reading stopped. Use „Continue where you left off“ to resume.", "Bu cihazda sesli okuma desteklenmiyor.": "Reading aloud isn't supported on this device.", "Claude sesi": "Claude voice", "Cihazın sesi": "Device voice", "Şu an okunamıyor, birazdan tekrar dene.": "Can't read right now, try again shortly.", "Tekrar dokun.": "Tap again.", "Okuma başlatılamadı.": "Couldn't start reading.", "Çizdiğin kelimeler bu tarayıcıda saklanıyor.": "Your words are stored in this browser.", "Kayıtlara ulaşılamadı; çizgiler şimdilik bu tarayıcıda saklanıyor.": "Couldn't reach saved data; your words are kept in this browser for now.", "Çizdiğin kelimeler kaydediliyor; Claude da bu listeyi görebilir.": "Your words are being saved; Claude can see this list too.", "Kaydedilemedi (": "Couldn't save (", "); çizgi bu tarayıcıda duruyor.": "); the mark stays in this browser.", "Bu dosya okunamadı.": "This file couldn't be read.", "Kelimeler dosyadan yüklendi.": "Words loaded from file.", "Kelimelerin hikayeler klasöründeki kelimeler.js dosyasına otomatik kaydediliyor.": "Your words are saved automatically to kelimeler.js in the hikayeler folder.", "Dosyaya kaydedilmemiş değişiklik var: „Dosyaya kaydet\"e bas (kelimeler.js, hikayeler klasörüne).": "There are unsaved changes: press „Save to file“ (kelimeler.js, in the hikayeler folder).", "Kelimelerin kelimeler.js dosyasından yüklendi.": "Your words were loaded from kelimeler.js.", "kelimeler.js bulunamadı; çizdiğin kelimeler şimdilik bu tarayıcıda. „Dosyaya kaydet\" ile dosyayı oluştur.": "kelimeler.js not found; your words are in this browser for now. Create the file with „Save to file“.", "kelimeler.js İndirilenler klasörüne kaydedildi. Onu hikayeler klasörüne taşı (eskisinin yerine).": "kelimeler.js was saved to Downloads. Move it into the hikayeler folder (replacing the old one).", "Kaydedildi. Bundan sonra her değişiklik kelimeler.js dosyasına otomatik yazılır.": "Saved. From now on every change is written to kelimeler.js automatically.", "Herhangi bir kelimeye dokun: metindeki anlamıyla Türkçesi açılır. Sarı alanlarda „es“in o cümledeki görevi de görünür. Bilmediğin kelimeyi „Altını çiz\" ile listene ekle.": "Tap any word to see its meaning in this context. Yellow passages also show what „es“ is doing in that sentence. Add unknown words to your list with „Underline“.", "Herhangi bir kelimeye dokun: metindeki anlamıyla Türkçesi açılır. Sarı alanlarda o cümlenin kelime sırası kuralı da görünür. Bilmediğin kelimeyi „Altını çiz\" ile listene ekle.": "Tap any word to see its meaning in this context. Yellow passages also show the word order rule of that sentence. Add unknown words to your list with „Underline“.", "Herhangi bir kelimeye dokun: metindeki anlamıyla Türkçesi açılır. Sarı alanlarda o cümledeki olumsuzluk (Negation) kuralı da görünür. Bilmediğin kelimeyi „Altını çiz\" ile listene ekle.": "Tap any word to see its meaning in this context. Yellow passages also show the negation rule in that sentence. Add unknown words to your list with „Underline“.", "Herhangi bir kelimeye dokun: metindeki anlamıyla Türkçesi açılır. Sarı alanlarda görüş bildirme, katılma ya da reddetme kalıbı ve isim + fiil kalıpları da görünür. Bilmediğin kelimeyi „Altını çiz\" ile listene ekle.": "Tap any word to see its meaning in this context. Yellow passages also show phrases for giving an opinion, agreeing or rejecting, and noun + verb combinations. Add unknown words to your list with „Underline“.", "Herhangi bir kelimeye dokun: metindeki anlamıyla Türkçesi açılır. Sarı alanlarda karşılaştırma kuralı (als / wie, je … desto / umso) da görünür. Bilmediğin kelimeyi „Altını çiz\" ile listene ekle.": "Tap any word to see its meaning in this context. Yellow passages also show the comparison rule (als / wie, je … desto / umso). Add unknown words to your list with „Underline“.", "Herhangi bir kelimeye dokun: metindeki anlamıyla Türkçesi açılır. Sarı alanlarda „Sprache“ ile kurulan bileşik isimlerin yapısı da görünür. Bilmediğin kelimeyi „Altını çiz\" ile listene ekle.": "Tap any word to see its meaning in this context. Yellow passages also show how compound nouns with „Sprache“ are built. Add unknown words to your list with „Underline“.", "kelime sırası kuralı": "word order rule", "argümantasyon kalıbı": "argumentation phrase", "olumsuzluk kuralı": "negation rule", "görüş kalıbı / isim + fiil": "opinion phrase / noun + verb", "karşılaştırma kuralı": "comparison rule", "bileşik isim (Kompositum)": "compound noun (Kompositum)", "Herhangi bir kelimeye dokun: metindeki anlamıyla Türkçesi açılır. Sarı alanlarda tartışmada kullanılan kalıbın (Redemittel) işlevi de görünür. Bilmediğin kelimeyi „Altını çiz\" ile listene ekle.": "Tap any word to see its meaning in this context. Yellow passages also show the function of the discussion phrase (Redemittel). Add unknown words to your list with „Underline“.", "Herhangi bir kelimeye dokun: metindeki anlamıyla Türkçesi açılır. Sarı alanlarda tartışma yazısında kullanılan kalıbın (Redemittel) işlevi de görünür. Bilmediğin kelimeyi „Altını çiz\" ile listene ekle.": "Tap any word to see its meaning in this context. Yellow passages also show the function of the phrase used in argumentative writing (Redemittel). Add unknown words to your list with „Underline“.", "Herhangi bir kelimeye dokun: metindeki anlamıyla Türkçesi açılır. Sarı alanlarda o cümledeki ikili bağlaç kuralı da görünür. Bilmediğin kelimeyi „Altını çiz“ ile listene ekle.": "Tap any word to see its meaning in this context. Yellow passages also show the two-part connector rule in that sentence. Add unknown words to your list with „Underline“.", "ikili bağlaç kuralı": "two-part connector rule"}, "es": {"Hikâye": "Historia", "Gramer": "Gramática", "Kelimeler": "Vocabulario", "Alıştırmalar": "Ejercicios", "Benim kelimelerim": "Mis palabras", "⟲ Baştan başla": "⟲ Empezar de nuevo", "⤓ Okunan yere git": "⤓ Ir a la línea actual", "Yavaş": "Lento", "sarı": "amarillo", "„es“in görevi": "función de „es“", "altı çizili": "subrayado", "bölümün önemli kelimesi": "palabra clave del capítulo", "dalgalı": "ondulado", "senin çizdiğin kelime": "palabra que marcaste", "Kapatmak için boş bir yere dokun.": "Toca un espacio vacío para cerrar.", "Çizdiğin kelimeler yükleniyor…": "Cargando tus palabras…", "Dosyaya kaydet": "Guardar en archivo", "Dosyadan yükle": "Cargar de archivo", "Henüz kelime yok. Bir kelimeye dokun ve „Altını çiz\"e bas.": "Aún no hay palabras. Toca una palabra y pulsa „Subrayar“.", "Bölüm kelimesi": "Palabra del capítulo", "Çizgiyi kaldır": "Quitar subrayado", "Altını çiz": "Subrayar", "Çözümü gizle": "Ocultar soluciones", "Çözümü göster": "Mostrar soluciones", "■ Durdur": "■ Parar", "▶ Kaldığı yerden devam et": "▶ Seguir donde lo dejaste", "▶ Sesli oku": "▶ Leer en voz alta", "Şu an çok fazla okuma yapıldı, biraz sonra tekrar dene.": "Demasiadas lecturas ahora mismo, inténtalo de nuevo en un rato.", "Okuma kesildi. „Kaldığı yerden devam et\" ile sürdürebilirsin.": "La lectura se interrumpió. Pulsa „Seguir donde lo dejaste“ para continuar.", "Bu cihazda sesli okuma desteklenmiyor.": "Este dispositivo no admite la lectura en voz alta.", "Claude sesi": "Voz de Claude", "Cihazın sesi": "Voz del dispositivo", "Şu an okunamıyor, birazdan tekrar dene.": "Ahora no se puede leer, inténtalo enseguida.", "Tekrar dokun.": "Toca otra vez.", "Okuma başlatılamadı.": "No se pudo iniciar la lectura.", "Çizdiğin kelimeler bu tarayıcıda saklanıyor.": "Tus palabras se guardan en este navegador.", "Kayıtlara ulaşılamadı; çizgiler şimdilik bu tarayıcıda saklanıyor.": "No se pudo acceder a los datos guardados; por ahora tus palabras se guardan en este navegador.", "Çizdiğin kelimeler kaydediliyor; Claude da bu listeyi görebilir.": "Tus palabras se están guardando; Claude también puede ver esta lista.", "Kaydedilemedi (": "No se pudo guardar (", "); çizgi bu tarayıcıda duruyor.": "); la marca se queda en este navegador.", "Bu dosya okunamadı.": "No se pudo leer este archivo.", "Kelimeler dosyadan yüklendi.": "Palabras cargadas del archivo.", "Kelimelerin hikayeler klasöründeki kelimeler.js dosyasına otomatik kaydediliyor.": "Tus palabras se guardan automáticamente en kelimeler.js, en la carpeta hikayeler.", "Dosyaya kaydedilmemiş değişiklik var: „Dosyaya kaydet\"e bas (kelimeler.js, hikayeler klasörüne).": "Hay cambios sin guardar: pulsa „Guardar en archivo“ (kelimeler.js, en la carpeta hikayeler).", "Kelimelerin kelimeler.js dosyasından yüklendi.": "Tus palabras se cargaron de kelimeler.js.", "kelimeler.js bulunamadı; çizdiğin kelimeler şimdilik bu tarayıcıda. „Dosyaya kaydet\" ile dosyayı oluştur.": "No se encontró kelimeler.js; por ahora tus palabras están en este navegador. Crea el archivo con „Guardar en archivo“.", "kelimeler.js İndirilenler klasörüne kaydedildi. Onu hikayeler klasörüne taşı (eskisinin yerine).": "kelimeler.js se guardó en Descargas. Muévelo a la carpeta hikayeler (sustituyendo el antiguo).", "Kaydedildi. Bundan sonra her değişiklik kelimeler.js dosyasına otomatik yazılır.": "Guardado. A partir de ahora cada cambio se escribe automáticamente en kelimeler.js.", "Herhangi bir kelimeye dokun: metindeki anlamıyla Türkçesi açılır. Sarı alanlarda „es“in o cümledeki görevi de görünür. Bilmediğin kelimeyi „Altını çiz\" ile listene ekle.": "Toca cualquier palabra para ver su significado en este contexto. En los pasajes amarillos también ves qué función cumple „es“ en esa frase. Añade las palabras que no conozcas con „Subrayar“.", "Herhangi bir kelimeye dokun: metindeki anlamıyla Türkçesi açılır. Sarı alanlarda o cümlenin kelime sırası kuralı da görünür. Bilmediğin kelimeyi „Altını çiz\" ile listene ekle.": "Toca cualquier palabra para ver su significado en este contexto. En los pasajes amarillos también ves la regla de orden de palabras de esa frase. Añade las palabras que no conozcas con „Subrayar“.", "Herhangi bir kelimeye dokun: metindeki anlamıyla Türkçesi açılır. Sarı alanlarda o cümledeki olumsuzluk (Negation) kuralı da görünür. Bilmediğin kelimeyi „Altını çiz\" ile listene ekle.": "Toca cualquier palabra para ver su significado en este contexto. En los pasajes amarillos también ves la regla de negación (Negation) de esa frase. Añade las palabras que no conozcas con „Subrayar“.", "Herhangi bir kelimeye dokun: metindeki anlamıyla Türkçesi açılır. Sarı alanlarda görüş bildirme, katılma ya da reddetme kalıbı ve isim + fiil kalıpları da görünür. Bilmediğin kelimeyi „Altını çiz\" ile listene ekle.": "Toca cualquier palabra para ver su significado en este contexto. En los pasajes amarillos también ves expresiones para opinar, estar de acuerdo o rechazar, y combinaciones de sustantivo + verbo. Añade las palabras que no conozcas con „Subrayar“.", "Herhangi bir kelimeye dokun: metindeki anlamıyla Türkçesi açılır. Sarı alanlarda karşılaştırma kuralı (als / wie, je … desto / umso) da görünür. Bilmediğin kelimeyi „Altını çiz\" ile listene ekle.": "Toca cualquier palabra para ver su significado en este contexto. En los pasajes amarillos también ves la regla de comparación (als / wie, je … desto / umso). Añade las palabras que no conozcas con „Subrayar“.", "Herhangi bir kelimeye dokun: metindeki anlamıyla Türkçesi açılır. Sarı alanlarda „Sprache“ ile kurulan bileşik isimlerin yapısı da görünür. Bilmediğin kelimeyi „Altını çiz\" ile listene ekle.": "Toca cualquier palabra para ver su significado en este contexto. En los pasajes amarillos también ves cómo se forman los sustantivos compuestos con „Sprache“. Añade las palabras que no conozcas con „Subrayar“.", "kelime sırası kuralı": "regla de orden de palabras", "argümantasyon kalıbı": "expresión argumentativa", "olumsuzluk kuralı": "regla de negación", "görüş kalıbı / isim + fiil": "expresión de opinión / sustantivo + verbo", "karşılaştırma kuralı": "regla de comparación", "bileşik isim (Kompositum)": "sustantivo compuesto (Kompositum)", "Herhangi bir kelimeye dokun: metindeki anlamıyla Türkçesi açılır. Sarı alanlarda tartışmada kullanılan kalıbın (Redemittel) işlevi de görünür. Bilmediğin kelimeyi „Altını çiz\" ile listene ekle.": "Toca cualquier palabra para ver su significado en este contexto. En los pasajes amarillos también ves la función de la expresión de debate (Redemittel). Añade las palabras que no conozcas con „Subrayar“.", "Herhangi bir kelimeye dokun: metindeki anlamıyla Türkçesi açılır. Sarı alanlarda tartışma yazısında kullanılan kalıbın (Redemittel) işlevi de görünür. Bilmediğin kelimeyi „Altını çiz\" ile listene ekle.": "Toca cualquier palabra para ver su significado en este contexto. En los pasajes amarillos también ves la función de la expresión usada en el texto argumentativo (Redemittel). Añade las palabras que no conozcas con „Subrayar“.", "Herhangi bir kelimeye dokun: metindeki anlamıyla Türkçesi açılır. Sarı alanlarda o cümledeki ikili bağlaç kuralı da görünür. Bilmediğin kelimeyi „Altını çiz“ ile listene ekle.": "Toca cualquier palabra para ver su significado en este contexto. En los pasajes amarillos también ves la regla del conector bipartito de esa frase. Añade las palabras que no conozcas con „Subrayar“.", "ikili bağlaç kuralı": "regla del conector bipartito"}, "ru": {"Hikâye": "Рассказ", "Gramer": "Грамматика", "Kelimeler": "Слова", "Alıştırmalar": "Упражнения", "Benim kelimelerim": "Мои слова", "⟲ Baştan başla": "⟲ Сначала", "⤓ Okunan yere git": "⤓ К текущей строке", "Yavaş": "Медленно", "sarı": "жёлтый", "„es“in görevi": "роль „es“", "altı çizili": "подчёркнуто", "bölümün önemli kelimesi": "ключевое слово главы", "dalgalı": "волной", "senin çizdiğin kelime": "слово, которое ты отметил(а)", "Kapatmak için boş bir yere dokun.": "Чтобы закрыть, нажми на пустое место.", "Çizdiğin kelimeler yükleniyor…": "Загружаю твои слова…", "Dosyaya kaydet": "Сохранить в файл", "Dosyadan yükle": "Загрузить из файла", "Henüz kelime yok. Bir kelimeye dokun ve „Altını çiz\"e bas.": "Слов пока нет. Нажми на слово и выбери „Подчеркнуть“.", "Bölüm kelimesi": "Слово главы", "Çizgiyi kaldır": "Убрать подчёркивание", "Altını çiz": "Подчеркнуть", "Çözümü gizle": "Скрыть ответы", "Çözümü göster": "Показать ответы", "■ Durdur": "■ Стоп", "▶ Kaldığı yerden devam et": "▶ Продолжить с того же места", "▶ Sesli oku": "▶ Читать вслух", "Şu an çok fazla okuma yapıldı, biraz sonra tekrar dene.": "Сейчас слишком много запросов на чтение, попробуй чуть позже.", "Okuma kesildi. „Kaldığı yerden devam et\" ile sürdürebilirsin.": "Чтение прервалось. Нажми „Продолжить с того же места“.", "Bu cihazda sesli okuma desteklenmiyor.": "Это устройство не поддерживает чтение вслух.", "Claude sesi": "Голос Claude", "Cihazın sesi": "Голос устройства", "Şu an okunamıyor, birazdan tekrar dene.": "Сейчас не получается прочитать, попробуй чуть позже.", "Tekrar dokun.": "Нажми ещё раз.", "Okuma başlatılamadı.": "Не удалось начать чтение.", "Çizdiğin kelimeler bu tarayıcıda saklanıyor.": "Твои слова хранятся в этом браузере.", "Kayıtlara ulaşılamadı; çizgiler şimdilik bu tarayıcıda saklanıyor.": "Нет доступа к сохранённым данным; пока слова хранятся в этом браузере.", "Çizdiğin kelimeler kaydediliyor; Claude da bu listeyi görebilir.": "Твои слова сохраняются; Claude тоже видит этот список.", "Kaydedilemedi (": "Не удалось сохранить (", "); çizgi bu tarayıcıda duruyor.": "); отметка осталась в этом браузере.", "Bu dosya okunamadı.": "Не удалось прочитать файл.", "Kelimeler dosyadan yüklendi.": "Слова загружены из файла.", "Kelimelerin hikayeler klasöründeki kelimeler.js dosyasına otomatik kaydediliyor.": "Слова автоматически сохраняются в kelimeler.js в папке hikayeler.", "Dosyaya kaydedilmemiş değişiklik var: „Dosyaya kaydet\"e bas (kelimeler.js, hikayeler klasörüne).": "Есть несохранённые изменения: нажми „Сохранить в файл“ (kelimeler.js, в папку hikayeler).", "Kelimelerin kelimeler.js dosyasından yüklendi.": "Слова загружены из kelimeler.js.", "kelimeler.js bulunamadı; çizdiğin kelimeler şimdilik bu tarayıcıda. „Dosyaya kaydet\" ile dosyayı oluştur.": "kelimeler.js не найден; пока слова хранятся в этом браузере. Создай файл кнопкой „Сохранить в файл“.", "kelimeler.js İndirilenler klasörüne kaydedildi. Onu hikayeler klasörüne taşı (eskisinin yerine).": "kelimeler.js сохранён в «Загрузки». Перенеси его в папку hikayeler (вместо старого).", "Kaydedildi. Bundan sonra her değişiklik kelimeler.js dosyasına otomatik yazılır.": "Сохранено. Теперь каждое изменение автоматически записывается в kelimeler.js.", "Herhangi bir kelimeye dokun: metindeki anlamıyla Türkçesi açılır. Sarı alanlarda „es“in o cümledeki görevi de görünür. Bilmediğin kelimeyi „Altını çiz\" ile listene ekle.": "Нажми на любое слово, чтобы увидеть его значение в этом контексте. В жёлтых фрагментах видно, какую роль играет „es“ в предложении. Незнакомые слова добавляй в список кнопкой „Подчеркнуть“.", "Herhangi bir kelimeye dokun: metindeki anlamıyla Türkçesi açılır. Sarı alanlarda o cümlenin kelime sırası kuralı da görünür. Bilmediğin kelimeyi „Altını çiz\" ile listene ekle.": "Нажми на любое слово, чтобы увидеть его значение в этом контексте. В жёлтых фрагментах видно также правило порядка слов в этом предложении. Незнакомые слова добавляй в список кнопкой „Подчеркнуть“.", "Herhangi bir kelimeye dokun: metindeki anlamıyla Türkçesi açılır. Sarı alanlarda o cümledeki olumsuzluk (Negation) kuralı da görünür. Bilmediğin kelimeyi „Altını çiz\" ile listene ekle.": "Нажми на любое слово, чтобы увидеть его значение в этом контексте. В жёлтых фрагментах видно также правило отрицания (Negation) в этом предложении. Незнакомые слова добавляй в список кнопкой „Подчеркнуть“.", "Herhangi bir kelimeye dokun: metindeki anlamıyla Türkçesi açılır. Sarı alanlarda görüş bildirme, katılma ya da reddetme kalıbı ve isim + fiil kalıpları da görünür. Bilmediğin kelimeyi „Altını çiz\" ile listene ekle.": "Нажми на любое слово, чтобы увидеть его значение в этом контексте. В жёлтых фрагментах видно также выражения для мнения, согласия или несогласия, а также сочетания существительное + глагол. Незнакомые слова добавляй в список кнопкой „Подчеркнуть“.", "Herhangi bir kelimeye dokun: metindeki anlamıyla Türkçesi açılır. Sarı alanlarda karşılaştırma kuralı (als / wie, je … desto / umso) da görünür. Bilmediğin kelimeyi „Altını çiz\" ile listene ekle.": "Нажми на любое слово, чтобы увидеть его значение в этом контексте. В жёлтых фрагментах видно также правило сравнения (als / wie, je … desto / umso). Незнакомые слова добавляй в список кнопкой „Подчеркнуть“.", "Herhangi bir kelimeye dokun: metindeki anlamıyla Türkçesi açılır. Sarı alanlarda „Sprache“ ile kurulan bileşik isimlerin yapısı da görünür. Bilmediğin kelimeyi „Altını çiz\" ile listene ekle.": "Нажми на любое слово, чтобы увидеть его значение в этом контексте. В жёлтых фрагментах видно также как строятся сложные существительные со словом „Sprache“. Незнакомые слова добавляй в список кнопкой „Подчеркнуть“.", "kelime sırası kuralı": "правило порядка слов", "argümantasyon kalıbı": "аргументативное выражение", "olumsuzluk kuralı": "правило отрицания", "görüş kalıbı / isim + fiil": "выражение мнения / сущ. + глагол", "karşılaştırma kuralı": "правило сравнения", "bileşik isim (Kompositum)": "сложное существительное (Kompositum)", "Herhangi bir kelimeye dokun: metindeki anlamıyla Türkçesi açılır. Sarı alanlarda tartışmada kullanılan kalıbın (Redemittel) işlevi de görünür. Bilmediğin kelimeyi „Altını çiz\" ile listene ekle.": "Нажми на любое слово, чтобы увидеть его значение в этом контексте. В жёлтых фрагментах видно также функцию выражения для дискуссии (Redemittel). Незнакомые слова добавляй в список кнопкой „Подчеркнуть“.", "Herhangi bir kelimeye dokun: metindeki anlamıyla Türkçesi açılır. Sarı alanlarda tartışma yazısında kullanılan kalıbın (Redemittel) işlevi de görünür. Bilmediğin kelimeyi „Altını çiz\" ile listene ekle.": "Нажми на любое слово, чтобы увидеть его значение в этом контексте. В жёлтых фрагментах видно также функцию выражения для аргументативного текста (Redemittel). Незнакомые слова добавляй в список кнопкой „Подчеркнуть“.", "Herhangi bir kelimeye dokun: metindeki anlamıyla Türkçesi açılır. Sarı alanlarda o cümledeki ikili bağlaç kuralı da görünür. Bilmediğin kelimeyi „Altını çiz“ ile listene ekle.": "Нажми на любое слово, чтобы увидеть его значение в этом контексте. В жёлтых фрагментах видно также правило двойного союза в этом предложении. Незнакомые слова добавляй в список кнопкой „Подчеркнуть“.", "ikili bağlaç kuralı": "правило двойного союза"}};
+function T(s){return LANG==="tr"?s:((UI[LANG]||{})[s]??s)}
+const RL={"en": {"zk1": ["zwar … aber", "The job is zwar secure but aber the same every day: presents both sides, the second one unexpected."], "nns1": ["nicht nur … sondern auch", "Priya is nicht nur (not just) his colleague, sondern auch (but also) his closest confidant."], "wt1": ["während (temporal)", "While he types numbers into spreadsheets during the week (simultaneous), he builds furniture at weekends."], "jd1": ["je … desto", "The longer he thinks about it (je länger), the clearer it becomes (desto klarer)."], "saa1": ["sowohl … als auch", "Both (sowohl) manual skill and (als auch) good spatial imagination are required."], "wn1": ["weder … noch", "He would keep neither (weder) his current salary nor (noch) his security."], "ea1": ["einerseits … andererseits", "On one hand (einerseits) a fulfilling job, on the other (andererseits) fear of the risk."], "eo1": ["entweder … oder", "Either (entweder) take the step now, or (oder) still be sitting here at forty."], "wt2": ["während (temporal)", "While waiting for replies (simultaneous), he reads about types of wood."], "jd2": ["je … desto", "The more rejections he gets (je mehr), the more insecure he becomes (desto unsicherer)."], "zk2": ["zwar … aber", "The master is zwar strict but aber takes time for every question."], "zk3": ["zwar … aber", "He has zwar no work experience in the trade but aber brings an interesting perspective."], "wt3": ["während (contrastive)", "While his former colleagues sit in the canteen (contrast: während), Fabian sands his first piece."], "jd3": ["je … desto", "The more he works with his hands (je mehr), the more satisfied he becomes (desto zufriedener)."], "nns2": ["nicht nur … sondern auch", "Nicht nur the right decision, sondern auch the best one he has ever made."]}, "es": {"zk1": ["zwar … aber", "El trabajo es zwar seguro pero aber igual cada día: presenta ambos lados, el segundo inesperado."], "nns1": ["nicht nur … sondern auch", "Priya no es nicht nur (solo) su compañera, sondern auch (sino también) su confidente más cercana."], "wt1": ["während (temporal)", "Mientras entre semana teclea números en tablas (simultáneo), los fines de semana construye muebles."], "jd1": ["je … desto", "Cuanto más piensa en ello (je länger), más claro le queda (desto klarer)."], "saa1": ["sowohl … als auch", "Se requiere tanto (sowohl) habilidad manual como (als auch) buena percepción espacial."], "wn1": ["weder … noch", "No conservaría ni (weder) su salario actual ni (noch) su seguridad."], "ea1": ["einerseits … andererseits", "Por un lado (einerseits) un trabajo gratificante, por otro (andererseits) miedo al riesgo."], "eo1": ["entweder … oder", "O (entweder) das el paso ahora, o (oder) seguirás sentado aquí a los cuarenta."], "wt2": ["während (temporal)", "Mientras espera respuestas (simultáneo), lee sobre tipos de madera."], "jd2": ["je … desto", "Cuantos más rechazos recibe (je mehr), más inseguro se siente (desto unsicherer)."], "zk2": ["zwar … aber", "El maestro es zwar estricto pero aber se toma tiempo para cada pregunta."], "zk3": ["zwar … aber", "Zwar no tiene experiencia en el oficio pero aber aporta una perspectiva interesante."], "wt3": ["während (contraste)", "Mientras sus antiguos compañeros están en la cantina (contraste: während), Fabian lija su primera pieza."], "jd3": ["je … desto", "Cuanto más trabaja con las manos (je mehr), más satisfecho se siente (desto zufriedener)."], "nns2": ["nicht nur … sondern auch", "Nicht nur la decisión correcta, sondern auch la mejor que ha tomado."]}, "ru": {"zk1": ["zwar … aber", "Работа zwar надёжная, но aber каждый день одинаковая: показывает обе стороны, вторая — неожиданная."], "nns1": ["nicht nur … sondern auch", "Прия не только (nicht nur) его коллега, но и (sondern auch) его самый близкий друг."], "wt1": ["während (временное)", "Пока в будни он вбивает цифры в таблицы (одновременно), по выходным строит мебель."], "jd1": ["je … desto", "Чем дольше он думает (je länger), тем яснее понимает (desto klarer)."], "saa1": ["sowohl … als auch", "Требуется как (sowohl) ручная ловкость, так и (als auch) пространственное воображение."], "wn1": ["weder … noch", "Он не сохранит ни (weder) нынешнюю зарплату, ни (noch) свою стабильность."], "ea1": ["einerseits … andererseits", "С одной стороны (einerseits) интересная работа, с другой (andererseits) страх перед риском."], "eo1": ["entweder … oder", "Или (entweder) сделай шаг сейчас, или (oder) в сорок будешь всё ещё здесь сидеть."], "wt2": ["während (временное)", "Пока ждёт ответов (одновременно), читает о породах дерева."], "jd2": ["je … desto", "Чем больше отказов получает (je mehr), тем неувереннее становится (desto unsicherer)."], "zk2": ["zwar … aber", "Мастер zwar строгий, но aber уделяет время каждому вопросу."], "zk3": ["zwar … aber", "Zwar нет опыта в ремесле, но aber есть интересный взгляд."], "wt3": ["während (противопоставление)", "Пока бывшие коллеги сидят в столовой (контраст: während), Фабиан шлифует свою первую деталь."], "jd3": ["je … desto", "Чем больше он работает руками (je mehr), тем довольнее становится (desto zufriedener)."], "nns2": ["nicht nur … sondern auch", "Nicht nur правильное решение, sondern auch лучшее, которое он когда-либо принимал."]}};
+const DL={"en": {"seit": "for, since (seit drei Jahren = for three years)", "drei": "three", "jahren": "years (das Jahr)", "arbeitet": "works (arbeiten)", "fabian": "Fabian (man's name)", "in": "in", "der": "definite article (feminine / plural / masculine genitive)", "buchhaltung": "accounting (die Buchhaltung)", "einer": "a (feminine, dative/genitive)", "großen": "large, big", "firma": "company (die Firma)", "hamburg": "Hamburg (city)", "die": "definite article (feminine / plural)", "arbeit": "work, job (die Arbeit)", "ist": "is; ist … geworden = has become", "zwar": "admittedly, indeed (zwar … aber)", "sicher": "secure, safe", "aber": "but, however", "auch": "also, too; even", "jeden": "every", "tag": "day (der Tag)", "gleich": "the same", "morgens": "in the mornings", "weg": "way, path (der Weg)", "mittags": "at lunchtime", "gleiche": "the same", "kantine": "canteen (die Kantine)", "abends": "in the evenings", "tabellen": "spreadsheets (die Tabelle)", "manchmal": "sometimes", "fragt": "asks (fragen)", "er": "he", "ob": "whether", "das": "definite article (neuter); this", "alles": "everything", "gewesen": "been (past participle of sein)", "sein": "to be; his", "soll": "is supposed to (sollen)", "du": "you (informal)", "siehst": "you look (aussehen: siehst … aus)", "wieder": "again", "so": "so, that", "lustlos": "listless, unenthusiastic", "aus": "from; aussehen = to look", "sagt": "says (sagen)", "seine": "his (feminine)", "kollegin": "female colleague (die Kollegin)", "priya": "Priya (woman's name)", "mittagessen": "lunch (das Mittagessen)", "sie": "they; she", "kennen": "they know (kennen)", "dem": "definite article (dative)", "ersten": "first", "arbeitstag": "work day (der Arbeitstag)", "und": "and", "nicht": "not", "nur": "only", "sondern": "but rather (nicht … sondern = not … but …)", "engste": "closest (eng)", "vertraute": "confidant (die Vertraute)", "geworden": "past participle of werden: become", "hast": "you have (haben)", "schon": "already", "mal": "ever, once", "gedacht": "thought (denken)", "woanders": "elsewhere", "zu": "to; too", "bewerben": "to apply for a job (sich bewerben)", "redest": "you talk (reden)", "doch": "after all, yet", "ständig": "constantly", "wie": "how, how much", "gern": "gladly, with pleasure", "mit": "with", "holz": "wood (das Holz)", "arbeitest": "you work (arbeiten)", "stimmt": "that's right (stimmen)", "während": "while; whereas", "unter": "under; unter der Woche = during the week", "woche": "week (die Woche)", "zahlen": "numbers, figures (die Zahl)", "tippt": "types (tippen)", "baut": "builds (bauen)", "am": "on (an + dem); most (superlative)", "wochenende": "weekend (das Wochenende)", "seiner": "his (feminine / plural, dative/genitive)", "garage": "garage (die Garage)", "regale": "shelves (das Regal)", "tische": "tables (der Tisch)", "freunde": "friends (der Freund)", "bewundern": "admire (bewundern)", "kreativität": "creativity (die Kreativität)", "den": "definite article (masculine, accusative)", "einfallsreichtum": "inventiveness, resourcefulness (der Einfallsreichtum)", "stücke": "pieces, works (das Stück)", "je": "the (je … desto = the more … the more)", "länger": "longer (lang)", "nachdenkt": "thinks about (nachdenken: denkt … nach)", "desto": "the (je … desto)", "klarer": "clearer (klar)", "wird": "becomes (werden)", "ihm": "him (dative)", "dass": "that", "eigentliche": "actual, real", "leidenschaft": "passion (die Leidenschaft)", "tischlerhandwerk": "carpentry, woodworking trade (das Tischlerhandwerk)", "nächsten": "next, following", "abend": "evening (der Abend)", "setzt": "sets; sich setzen = to sit down (setzen)", "laptop": "laptop (der Laptop)", "recherchiert": "researches (recherchieren)", "voraussetzungen": "requirements, prerequisites (die Voraussetzung)", "für": "for", "eine": "a (feminine)", "ausbildung": "vocational training (die Ausbildung)", "zum": "to, for (zu + dem); in order to become", "tischler": "carpenter (der Tischler)", "überraschen": "surprise (überraschen)", "sowohl": "both (sowohl … als auch)", "handwerkliches": "manual, craft-related (handwerklich)", "geschick": "skill, dexterity (das Geschick)", "als": "and (als auch); as; when", "ein": "a, an", "gutes": "good", "räumliches": "spatial (räumlich)", "vorstellungsvermögen": "imagination (das Vorstellungsvermögen)", "sind": "are (plural)", "gefragt": "in demand (fragen: gefragt sein = to be in demand)", "beides": "both", "hat": "auxiliary verb; has (haben)", "trotzdem": "nevertheless", "zögert": "hesitates (zögern)", "denn": "because, for", "auszubildender": "apprentice, trainee (der Auszubildende)", "würde": "would (Konjunktiv II)", "weder": "neither (weder … noch)", "jetziges": "current (jetzig)", "gehalt": "salary (das Gehalt)", "noch": "nor (weder … noch); still", "sicherheit": "security, safety (die Sicherheit)", "behalten": "to keep, to hold on to", "einerseits": "on one hand", "will": "wants (wollen)", "ich": "I", "endlich": "finally, at last", "etwas": "something", "machen": "to do, to make", "erfüllt": "fulfils (erfüllen)", "andererseits": "on the other hand", "habe": "have; auxiliary (haben)", "angst": "fear (die Angst); Angst haben vor = to be afraid of", "vor": "before; of (to be afraid of)", "risiko": "risk (das Risiko)", "erzählt": "tells (erzählen)", "schüttelt": "shakes (schütteln); den Kopf schütteln = to shake one's head", "kopf": "head (der Kopf)", "entweder": "either (entweder … oder)", "gehst": "you go, you take (gehen)", "schritt": "step (der Schritt)", "jetzt": "now", "oder": "or", "sitzt": "you sit (sitzen)", "vierzig": "forty", "immer": "always; immer noch = still", "hier": "here", "bereust": "you regret (bereuen)", "klingt": "sounds (klingen)", "hart": "harsh, tough", "weiß": "knows (wissen)", "recht": "right (recht haben = to be right)", "schreibt": "writes (schreiben)", "bewerbungen": "job applications (die Bewerbung)", "an": "to; at", "tischlereien": "carpentry workshops (die Tischlerei)", "umgebung": "area, surroundings (die Umgebung)", "auf": "on; for (waiting for)", "antworten": "replies (die Antwort)", "wartet": "waits (warten)", "liest": "reads (lesen)", "über": "about", "holzarten": "types of wood (die Holzart)", "werkzeuge": "tools (das Werkzeug)", "verbindungstechniken": "joining techniques (die Verbindungstechnik)", "erste": "first", "absage": "rejection (die Absage)", "kommt": "comes (kommen)", "nach": "after; to", "zwei": "two", "wochen": "weeks (die Woche)", "zweite": "second", "tischlerei": "carpentry workshop (die Tischlerei)", "antwortet": "replies (antworten)", "gar": "at all (gar nicht = not at all)", "mehr": "more", "absagen": "rejections (die Absage)", "bekommt": "gets, receives (bekommen)", "unsicherer": "more insecure (unsicher)", "dann": "then", "meldet": "gets in touch (sich melden: meldet sich)", "meister": "master craftsman (der Meister)", "eines": "a (genitive)", "kleinen": "small", "betriebs": "workshop, business (der Betrieb, genitive)", "altona": "Altona (a district of Hamburg)", "im": "in (in + dem)", "bewerbungsgespräch": "job interview (das Bewerbungsgespräch)", "merkt": "notices (merken)", "sofort": "immediately", "stimmung": "atmosphere, mood (die Stimmung)", "ganz": "completely, entirely", "anders": "different", "herr": "Mr (der Herr)", "koch": "Koch (surname)", "streng": "strict", "nimmt": "takes; sich Zeit nehmen = to take time (nehmen)", "zeit": "time (die Zeit)", "jede": "every", "frage": "question (die Frage)", "haben": "to have; auxiliary", "keine": "no, none", "berufserfahrung": "work experience (die Berufserfahrung)", "handwerk": "craft, trade (das Handwerk)", "interessante": "interesting", "perspektive": "perspective (die Perspektive)", "suche": "I'm looking for (suchen)", "jemanden": "someone", "engagement": "commitment, dedication (das Engagement)", "verantwortungsbewusstsein": "sense of responsibility (das Verantwortungsbewusstsein)", "offenbar": "apparently, clearly", "ehemaligen": "former (ehemalig)", "kollegen": "colleagues (der Kollege)", "sitzen": "they sit (sitzen)", "schleift": "sands (schleifen)", "monate": "months (der Monat)", "später": "later", "erstes": "first", "eigenes": "own", "werkstück": "workpiece (das Werkstück)", "arbeitszeiten": "working hours (die Arbeitszeit)", "lang": "long", "einkommen": "income (das Einkommen)", "deutlich": "significantly, noticeably", "geringer": "lower (gering)", "tut": "hurts (wehtun: tut … weh)", "weh": "sore (wehtun: tut … weh = hurts)", "händen": "hands (die Hand, dative plural)", "zufriedener": "more satisfied (zufrieden)", "einem": "a (dative)", "freitag": "Friday (der Freitag)", "ruft": "calls (anrufen: … ruft … an)", "lacht": "laughs (lachen)", "vermisse": "I miss (vermissen)", "wache": "I wake up (aufwachen: wache … auf)", "freue": "I'm glad (sich freuen: freue mich)", "vorher": "before, previously", "nie": "never", "hält": "holds; to pause (innehalten: hält … inne)", "kurz": "briefly", "es": "it", "war": "was (sein)", "richtige": "right, correct", "entscheidung": "decision (die Entscheidung)", "beste": "best (gut → besser → best)", "getroffen": "made (treffen: eine Entscheidung treffen = to make a decision)"}, "es": {"seit": "desde hace (seit drei Jahren = desde hace tres años)", "drei": "tres", "jahren": "años (das Jahr)", "arbeitet": "trabaja (arbeiten)", "fabian": "Fabian (nombre de hombre)", "in": "en", "der": "artículo definido (femenino / plural / masculino genitivo)", "buchhaltung": "contabilidad (die Buchhaltung)", "einer": "una (femenino, dativo/genitivo)", "großen": "grande", "firma": "empresa (die Firma)", "hamburg": "Hamburgo (ciudad)", "die": "artículo definido (femenino / plural)", "arbeit": "trabajo (die Arbeit)", "ist": "es; ist … geworden = se ha convertido", "zwar": "ciertamente (zwar … aber)", "sicher": "seguro", "aber": "pero, sin embargo", "auch": "también; incluso", "jeden": "cada", "tag": "día (der Tag)", "gleich": "igual", "morgens": "por las mañanas", "weg": "camino (der Weg)", "mittags": "a mediodía", "gleiche": "mismo", "kantine": "cantina (die Kantine)", "abends": "por las noches", "tabellen": "tablas, hojas de cálculo (die Tabelle)", "manchmal": "a veces", "fragt": "pregunta (fragen)", "er": "él", "ob": "si (conjunción interrogativa)", "das": "artículo definido (neutro); esto", "alles": "todo", "gewesen": "sido (participio de sein)", "sein": "ser; su", "soll": "debería (sollen)", "du": "tú", "siehst": "pareces (aussehen: siehst … aus)", "wieder": "otra vez", "so": "tan, así", "lustlos": "apático, sin ganas", "aus": "de; aussehen = parecer", "sagt": "dice (sagen)", "seine": "su (femenino)", "kollegin": "compañera de trabajo (die Kollegin)", "priya": "Priya (nombre de mujer)", "mittagessen": "almuerzo (das Mittagessen)", "sie": "ellos/ellas; ella", "kennen": "se conocen (kennen)", "dem": "artículo definido (dativo)", "ersten": "primer", "arbeitstag": "día de trabajo (der Arbeitstag)", "und": "y", "nicht": "no", "nur": "solo", "sondern": "sino (nicht … sondern = no … sino …)", "engste": "más cercana (eng)", "vertraute": "confidente (die Vertraute)", "geworden": "participio de werden: convertido", "hast": "tienes (haben)", "schon": "ya", "mal": "alguna vez", "gedacht": "pensado (denken)", "woanders": "en otro sitio", "zu": "para; demasiado", "bewerben": "solicitar un empleo (sich bewerben)", "redest": "hablas (reden)", "doch": "pues, sin embargo", "ständig": "constantemente", "wie": "cómo, cuánto", "gern": "con gusto", "mit": "con", "holz": "madera (das Holz)", "arbeitest": "trabajas (arbeiten)", "stimmt": "es verdad (stimmen)", "während": "mientras; mientras que", "unter": "bajo; unter der Woche = entre semana", "woche": "semana (die Woche)", "zahlen": "números, cifras (die Zahl)", "tippt": "teclea (tippen)", "baut": "construye (bauen)", "am": "en el (an + dem); más (superlativo)", "wochenende": "fin de semana (das Wochenende)", "seiner": "su (femenino / plural, dativo/genitivo)", "garage": "garaje (die Garage)", "regale": "estantes (das Regal)", "tische": "mesas (der Tisch)", "freunde": "amigos (der Freund)", "bewundern": "admiran (bewundern)", "kreativität": "creatividad (die Kreativität)", "den": "artículo definido (masculino, acusativo)", "einfallsreichtum": "inventiva, ingenio (der Einfallsreichtum)", "stücke": "piezas, obras (das Stück)", "je": "cuanto (je … desto = cuanto más … más)", "länger": "más tiempo (lang)", "nachdenkt": "reflexiona (nachdenken: denkt … nach)", "desto": "tanto (je … desto)", "klarer": "más claro (klar)", "wird": "se vuelve (werden)", "ihm": "le (dativo)", "dass": "que", "eigentliche": "verdadera, real", "leidenschaft": "pasión (die Leidenschaft)", "tischlerhandwerk": "carpintería, oficio de ebanista (das Tischlerhandwerk)", "nächsten": "siguiente", "abend": "noche (der Abend)", "setzt": "sienta; sich setzen = sentarse (setzen)", "laptop": "portátil (der Laptop)", "recherchiert": "investiga (recherchieren)", "voraussetzungen": "requisitos previos (die Voraussetzung)", "für": "para", "eine": "una (femenino)", "ausbildung": "formación profesional (die Ausbildung)", "zum": "para (zu + dem); para convertirse en", "tischler": "carpintero (der Tischler)", "überraschen": "sorprenden (überraschen)", "sowohl": "tanto (sowohl … als auch)", "handwerkliches": "manual, artesanal (handwerklich)", "geschick": "destreza, habilidad (das Geschick)", "als": "como (als auch); como; cuando", "ein": "un, una", "gutes": "bueno", "räumliches": "espacial (räumlich)", "vorstellungsvermögen": "imaginación (das Vorstellungsvermögen)", "sind": "son (plural)", "gefragt": "demandado (fragen: gefragt sein = tener demanda)", "beides": "ambos", "hat": "verbo auxiliar; tiene (haben)", "trotzdem": "aun así", "zögert": "duda (zögern)", "denn": "pues, porque", "auszubildender": "aprendiz (der Auszubildende)", "würde": "condic. (Konjunktiv II)", "weder": "ni (weder … noch)", "jetziges": "actual (jetzig)", "gehalt": "salario (das Gehalt)", "noch": "ni (weder … noch); todavía", "sicherheit": "seguridad (die Sicherheit)", "behalten": "conservar, mantener", "einerseits": "por un lado", "will": "quiere (wollen)", "ich": "yo", "endlich": "por fin", "etwas": "algo", "machen": "hacer", "erfüllt": "satisface (erfüllen)", "andererseits": "por otro lado", "habe": "tengo; auxiliar (haben)", "angst": "miedo (die Angst); Angst haben vor = tener miedo de", "vor": "antes de; de (tener miedo de)", "risiko": "riesgo (das Risiko)", "erzählt": "cuenta (erzählen)", "schüttelt": "sacude (schütteln); den Kopf schütteln = negar con la cabeza", "kopf": "cabeza (der Kopf)", "entweder": "o (entweder … oder)", "gehst": "vas, das (gehen)", "schritt": "paso (der Schritt)", "jetzt": "ahora", "oder": "o", "sitzt": "estás sentado (sitzen)", "vierzig": "cuarenta", "immer": "siempre; immer noch = todavía", "hier": "aquí", "bereust": "te arrepientes (bereuen)", "klingt": "suena (klingen)", "hart": "duro", "weiß": "sabe (wissen)", "recht": "razón (recht haben = tener razón)", "schreibt": "escribe (schreiben)", "bewerbungen": "solicitudes de empleo (die Bewerbung)", "an": "a; en", "tischlereien": "talleres de carpintería (die Tischlerei)", "umgebung": "alrededores (die Umgebung)", "auf": "en; (esperando) a", "antworten": "respuestas (die Antwort)", "wartet": "espera (warten)", "liest": "lee (lesen)", "über": "sobre", "holzarten": "tipos de madera (die Holzart)", "werkzeuge": "herramientas (das Werkzeug)", "verbindungstechniken": "técnicas de ensamblaje (die Verbindungstechnik)", "erste": "primera", "absage": "rechazo (die Absage)", "kommt": "llega (kommen)", "nach": "después de; a", "zwei": "dos", "wochen": "semanas (die Woche)", "zweite": "segundo", "tischlerei": "taller de carpintería (die Tischlerei)", "antwortet": "responde (antworten)", "gar": "en absoluto (gar nicht = en absoluto)", "mehr": "más", "absagen": "rechazos (die Absage)", "bekommt": "recibe (bekommen)", "unsicherer": "más inseguro (unsicher)", "dann": "entonces", "meldet": "contacta (sich melden: meldet sich)", "meister": "maestro artesano (der Meister)", "eines": "un (genitivo)", "kleinen": "pequeño", "betriebs": "taller, empresa (der Betrieb, genitivo)", "altona": "Altona (un barrio de Hamburgo)", "im": "en (in + dem)", "bewerbungsgespräch": "entrevista de trabajo (das Bewerbungsgespräch)", "merkt": "se da cuenta (merken)", "sofort": "enseguida", "stimmung": "ambiente (die Stimmung)", "ganz": "completamente", "anders": "diferente", "herr": "señor (der Herr)", "koch": "Koch (apellido)", "streng": "estricto", "nimmt": "toma; sich Zeit nehmen = tomarse tiempo (nehmen)", "zeit": "tiempo (die Zeit)", "jede": "cada", "frage": "pregunta (die Frage)", "haben": "tener; auxiliar", "keine": "ningún, ninguna", "berufserfahrung": "experiencia laboral (die Berufserfahrung)", "handwerk": "oficio, artesanía (das Handwerk)", "interessante": "interesante", "perspektive": "perspectiva (die Perspektive)", "suche": "busco (suchen)", "jemanden": "a alguien", "engagement": "compromiso, dedicación (das Engagement)", "verantwortungsbewusstsein": "sentido de responsabilidad (das Verantwortungsbewusstsein)", "offenbar": "aparentemente, claramente", "ehemaligen": "antiguo (ehemalig)", "kollegen": "compañeros (der Kollege)", "sitzen": "están sentados (sitzen)", "schleift": "lija (schleifen)", "monate": "meses (der Monat)", "später": "después", "erstes": "primer", "eigenes": "propio", "werkstück": "pieza de trabajo (das Werkstück)", "arbeitszeiten": "horario de trabajo (die Arbeitszeit)", "lang": "largo", "einkommen": "ingresos (das Einkommen)", "deutlich": "notablemente", "geringer": "menor (gering)", "tut": "duele (wehtun: tut … weh)", "weh": "dolor (wehtun: tut … weh = duele)", "händen": "manos (die Hand, dativo plural)", "zufriedener": "más satisfecho (zufrieden)", "einem": "un (dativo)", "freitag": "viernes (der Freitag)", "ruft": "llama (anrufen: … ruft … an)", "lacht": "se ríe (lachen)", "vermisse": "echo de menos (vermissen)", "wache": "me despierto (aufwachen: wache … auf)", "freue": "me alegro (sich freuen: freue mich)", "vorher": "antes", "nie": "nunca", "hält": "sostiene; pausar (innehalten: hält … inne)", "kurz": "brevemente", "es": "ello", "war": "fue (sein)", "richtige": "correcta", "entscheidung": "decisión (die Entscheidung)", "beste": "mejor (gut → besser → best)", "getroffen": "tomado (treffen: eine Entscheidung treffen = tomar una decisión)"}, "ru": {"seit": "уже (seit drei Jahren = уже три года)", "drei": "три", "jahren": "лет (das Jahr)", "arbeitet": "работает (arbeiten)", "fabian": "Фабиан (мужское имя)", "in": "в", "der": "определённый артикль (ж. р. / мн. ч. / муж. род генитив)", "buchhaltung": "бухгалтерия (die Buchhaltung)", "einer": "одной (ж. р., датив/генитив)", "großen": "большой", "firma": "фирма (die Firma)", "hamburg": "Гамбург (город)", "die": "определённый артикль (ж. р. / мн. ч.)", "arbeit": "работа (die Arbeit)", "ist": "есть; ist … geworden = стал", "zwar": "хотя, правда (zwar … aber)", "sicher": "надёжный, безопасный", "aber": "но, однако", "auch": "тоже; даже", "jeden": "каждый", "tag": "день (der Tag)", "gleich": "одинаковый", "morgens": "по утрам", "weg": "путь (der Weg)", "mittags": "в обед", "gleiche": "одинаковый", "kantine": "столовая (die Kantine)", "abends": "по вечерам", "tabellen": "таблицы (die Tabelle)", "manchmal": "иногда", "fragt": "спрашивает (fragen)", "er": "он", "ob": "ли", "das": "определённый артикль (ср. род); это", "alles": "всё", "gewesen": "был (Partizip II от sein)", "sein": "быть; его", "soll": "должен (sollen)", "du": "ты", "siehst": "выглядишь (aussehen: siehst … aus)", "wieder": "опять", "so": "так, такой", "lustlos": "безучастный, вялый", "aus": "из; aussehen = выглядеть", "sagt": "говорит (sagen)", "seine": "его (ж. род)", "kollegin": "коллега (ж.) (die Kollegin)", "priya": "Прия (женское имя)", "mittagessen": "обед (das Mittagessen)", "sie": "они; она", "kennen": "знают (kennen)", "dem": "определённый артикль (датив)", "ersten": "первый", "arbeitstag": "рабочий день (der Arbeitstag)", "und": "и", "nicht": "не", "nur": "только", "sondern": "а (nicht … sondern = не …, а …)", "engste": "самая близкая (eng)", "vertraute": "доверенное лицо (die Vertraute)", "geworden": "Partizip II от werden: стал", "hast": "имеешь (haben)", "schon": "уже", "mal": "когда-нибудь, раз", "gedacht": "думал (denken)", "woanders": "в другом месте", "zu": "к; слишком", "bewerben": "подавать заявку (sich bewerben)", "redest": "говоришь (reden)", "doch": "ведь, однако", "ständig": "постоянно", "wie": "как, насколько", "gern": "с удовольствием", "mit": "с", "holz": "дерево, древесина (das Holz)", "arbeitest": "работаешь (arbeiten)", "stimmt": "верно (stimmen)", "während": "пока; тогда как", "unter": "под; unter der Woche = в будни", "woche": "неделя (die Woche)", "zahlen": "цифры, числа (die Zahl)", "tippt": "набирает (tippen)", "baut": "строит (bauen)", "am": "в (an + dem); самый (превосходная ст.)", "wochenende": "выходные (das Wochenende)", "seiner": "его (ж. / мн. ч., датив/генитив)", "garage": "гараж (die Garage)", "regale": "полки (das Regal)", "tische": "столы (der Tisch)", "freunde": "друзья (der Freund)", "bewundern": "восхищаются (bewundern)", "kreativität": "креативность (die Kreativität)", "den": "определённый артикль (муж. род, аккузатив)", "einfallsreichtum": "изобретательность (der Einfallsreichtum)", "stücke": "предметы, работы (das Stück)", "je": "чем (je … desto = чем … тем)", "länger": "дольше (lang)", "nachdenkt": "размышляет (nachdenken: denkt … nach)", "desto": "тем (je … desto)", "klarer": "яснее (klar)", "wird": "становится (werden)", "ihm": "ему (датив)", "dass": "что", "eigentliche": "настоящая, истинная", "leidenschaft": "страсть (die Leidenschaft)", "tischlerhandwerk": "столярное ремесло (das Tischlerhandwerk)", "nächsten": "следующий", "abend": "вечер (der Abend)", "setzt": "сажает; sich setzen = сесть (setzen)", "laptop": "ноутбук (der Laptop)", "recherchiert": "ищет информацию (recherchieren)", "voraussetzungen": "предпосылки, требования (die Voraussetzung)", "für": "для", "eine": "одна (ж. род)", "ausbildung": "профессиональное обучение (die Ausbildung)", "zum": "к, для (zu + dem); чтобы стать", "tischler": "столяр (der Tischler)", "überraschen": "удивляют (überraschen)", "sowohl": "как … так и (sowohl … als auch)", "handwerkliches": "ручной, ремесленный (handwerklich)", "geschick": "ловкость, мастерство (das Geschick)", "als": "так и (als auch); как; когда", "ein": "один, одна", "gutes": "хороший", "räumliches": "пространственный (räumlich)", "vorstellungsvermögen": "воображение (das Vorstellungsvermögen)", "sind": "есть (мн. ч.)", "gefragt": "востребованный (fragen: gefragt sein = быть востребованным)", "beides": "и то и другое", "hat": "вспомогательный глагол; имеет (haben)", "trotzdem": "тем не менее", "zögert": "колеблется (zögern)", "denn": "ведь, потому что", "auszubildender": "ученик, стажёр (der Auszubildende)", "würde": "бы (Konjunktiv II)", "weder": "ни (weder … noch)", "jetziges": "нынешний (jetzig)", "gehalt": "зарплата (das Gehalt)", "noch": "ни (weder … noch); ещё", "sicherheit": "стабильность, безопасность (die Sicherheit)", "behalten": "сохранить, удержать", "einerseits": "с одной стороны", "will": "хочет (wollen)", "ich": "я", "endlich": "наконец", "etwas": "что-то", "machen": "делать", "erfüllt": "наполняет (erfüllen)", "andererseits": "с другой стороны", "habe": "имею; вспомогательный (haben)", "angst": "страх (die Angst); Angst haben vor = бояться", "vor": "перед; от (бояться)", "risiko": "риск (das Risiko)", "erzählt": "рассказывает (erzählen)", "schüttelt": "качает (schütteln); den Kopf schütteln = качать головой", "kopf": "голова (der Kopf)", "entweder": "или (entweder … oder)", "gehst": "идёшь, делаешь (gehen)", "schritt": "шаг (der Schritt)", "jetzt": "сейчас", "oder": "или", "sitzt": "сидишь (sitzen)", "vierzig": "сорок", "immer": "всегда; immer noch = всё ещё", "hier": "здесь", "bereust": "жалеешь (bereuen)", "klingt": "звучит (klingen)", "hart": "жёстко, сурово", "weiß": "знает (wissen)", "recht": "прав (recht haben = быть правым)", "schreibt": "пишет (schreiben)", "bewerbungen": "заявки на работу (die Bewerbung)", "an": "к; в", "tischlereien": "столярные мастерские (die Tischlerei)", "umgebung": "окрестности (die Umgebung)", "auf": "на; (ожидание)", "antworten": "ответы (die Antwort)", "wartet": "ждёт (warten)", "liest": "читает (lesen)", "über": "о, про", "holzarten": "породы дерева (die Holzart)", "werkzeuge": "инструменты (das Werkzeug)", "verbindungstechniken": "техники соединения (die Verbindungstechnik)", "erste": "первый", "absage": "отказ (die Absage)", "kommt": "приходит (kommen)", "nach": "после; в", "zwei": "два", "wochen": "недели (die Woche)", "zweite": "второй", "tischlerei": "столярная мастерская (die Tischlerei)", "antwortet": "отвечает (antworten)", "gar": "совсем (gar nicht = совсем не)", "mehr": "больше", "absagen": "отказы (die Absage)", "bekommt": "получает (bekommen)", "unsicherer": "неувереннее (unsicher)", "dann": "тогда, затем", "meldet": "откликается (sich melden: meldet sich)", "meister": "мастер (der Meister)", "eines": "одного (генитив)", "kleinen": "маленький", "betriebs": "мастерская, предприятие (der Betrieb, генитив)", "altona": "Альтона (район Гамбурга)", "im": "в (in + dem)", "bewerbungsgespräch": "собеседование (das Bewerbungsgespräch)", "merkt": "замечает (merken)", "sofort": "сразу", "stimmung": "атмосфера, настроение (die Stimmung)", "ganz": "совершенно", "anders": "по-другому", "herr": "господин (der Herr)", "koch": "Кох (фамилия)", "streng": "строгий", "nimmt": "берёт; sich Zeit nehmen = уделить время (nehmen)", "zeit": "время (die Zeit)", "jede": "каждый", "frage": "вопрос (die Frage)", "haben": "иметь; вспомогательный", "keine": "никакой", "berufserfahrung": "профессиональный опыт (die Berufserfahrung)", "handwerk": "ремесло (das Handwerk)", "interessante": "интересная", "perspektive": "перспектива (die Perspektive)", "suche": "ищу (suchen)", "jemanden": "кого-то", "engagement": "целеустремлённость, увлечённость (das Engagement)", "verantwortungsbewusstsein": "чувство ответственности (das Verantwortungsbewusstsein)", "offenbar": "очевидно, явно", "ehemaligen": "бывший (ehemalig)", "kollegen": "коллеги (der Kollege)", "sitzen": "сидят (sitzen)", "schleift": "шлифует (schleifen)", "monate": "месяца (der Monat)", "später": "спустя, позже", "erstes": "первый", "eigenes": "собственный", "werkstück": "заготовка, изделие (das Werkstück)", "arbeitszeiten": "рабочие часы (die Arbeitszeit)", "lang": "длинный, долгий", "einkommen": "доход (das Einkommen)", "deutlich": "заметно", "geringer": "меньше (gering)", "tut": "болит (wehtun: tut … weh)", "weh": "больно (wehtun: tut … weh = болит)", "händen": "руки (die Hand, датив мн. ч.)", "zufriedener": "довольнее (zufrieden)", "einem": "одном (датив)", "freitag": "пятница (der Freitag)", "ruft": "звонит (anrufen: … ruft … an)", "lacht": "смеётся (lachen)", "vermisse": "скучаю (vermissen)", "wache": "просыпаюсь (aufwachen: wache … auf)", "freue": "радуюсь (sich freuen: freue mich)", "vorher": "раньше", "nie": "никогда", "hält": "держит; остановиться (innehalten: hält … inne)", "kurz": "коротко", "es": "оно; это", "war": "был (sein)", "richtige": "правильное", "entscheidung": "решение (die Entscheidung)", "beste": "лучшее (gut → besser → best)", "getroffen": "принял (treffen: eine Entscheidung treffen = принять решение)"}};
+const INL={"en": {"Bezug: die Arbeit": "refers to: die Arbeit", "kendine (dönüşlü)": "himself (reflexive)", "bu (ilgi zamiri)": "this (demonstrative)", "bei + dem": "at + the (bei + dem)", "birbirlerini": "each other", "bunun hakkında": "about this", "kendini": "yourself (reflexive)", "o (kadın)": "she", "ondan, o konudan": "about that", "bu konu hakkında": "about this", "kendini (dönüşlü)": "oneself (reflexive)", "-e, -nın başına": "at, to", "onu": "him (accusative)", "-dır (çoğul)": "are (plural)", "ki o (ilgi zamiri)": "which (relative pronoun)", "beni": "me (accusative)", "bunu": "this, it", "ama bunun yerine": "but instead", "ona (Dativ)": "him (dative)", "anrufen'in ayrılan ön eki (ruft … an)": "separable prefix of anrufen (ruft … an = calls)", "aufwachen'ın ayrılan ön eki (wacht … auf)": "separable prefix of aufwachen (wacht … auf = wakes up)", "seviniyorum (sich freuen)": "I'm glad (sich freuen)", "innehalten'ın ayrılan ön eki (hält … inne = duraksamak)": "separable prefix of innehalten (hält … inne = to pause)"}, "es": {"Bezug: die Arbeit": "se refiere a: die Arbeit", "kendine (dönüşlü)": "se (reflexivo)", "bu (ilgi zamiri)": "esto (demostrativo)", "bei + dem": "en + el (bei + dem)", "birbirlerini": "se (recíproco)", "bunun hakkında": "sobre esto", "kendini": "te (reflexivo)", "o (kadın)": "ella", "ondan, o konudan": "de eso, de ese tema", "bu konu hakkında": "sobre este tema", "kendini (dönüşlü)": "se (reflexivo)", "-e, -nın başına": "a, en", "onu": "lo (acusativo)", "-dır (çoğul)": "son (plural)", "ki o (ilgi zamiri)": "que (pronombre relativo)", "beni": "me (acusativo)", "bunu": "esto", "ama bunun yerine": "pero a cambio", "ona (Dativ)": "le (dativo)", "anrufen'in ayrılan ön eki (ruft … an)": "prefijo separable de anrufen (ruft … an = llama)", "aufwachen'ın ayrılan ön eki (wacht … auf)": "prefijo separable de aufwachen (wacht … auf = se despierta)", "seviniyorum (sich freuen)": "me alegro (sich freuen)", "innehalten'ın ayrılan ön eki (hält … inne = duraksamak)": "prefijo separable de innehalten (hält … inne = hacer una pausa)"}, "ru": {"Bezug: die Arbeit": "относится к: die Arbeit", "kendine (dönüşlü)": "себя (возвратное)", "bu (ilgi zamiri)": "это (указательное)", "bei + dem": "при + (bei + dem)", "birbirlerini": "друг друга", "bunun hakkında": "об этом", "kendini": "себя (возвратное)", "o (kadın)": "она", "ondan, o konudan": "об этом, на эту тему", "bu konu hakkında": "на эту тему", "kendini (dönüşlü)": "себя (возвратное)", "-e, -nın başına": "к, за", "onu": "его (аккузатив)", "-dır (çoğul)": "есть (мн. ч.)", "ki o (ilgi zamiri)": "которое (относит. местоимение)", "beni": "меня (аккузатив)", "bunu": "это", "ama bunun yerine": "но зато", "ona (Dativ)": "ему (датив)", "anrufen'in ayrılan ön eki (ruft … an)": "отделяемая приставка anrufen (ruft … an = звонит)", "aufwachen'ın ayrılan ön eki (wacht … auf)": "отделяемая приставка aufwachen (wacht … auf = просыпается)", "seviniyorum (sich freuen)": "радуюсь (sich freuen)", "innehalten'ın ayrılan ön eki (hält … inne = duraksamak)": "отделяемая приставка innehalten (hält … inne = сделать паузу)"}};
+const STORY='der-umweg';
+const story=document.getElementById('story'), pop=document.getElementById('pop'), list=document.getElementById('mylist'), note=document.getElementById('savenote');
+const RX=/^([„"(–]*)(==)?(__)?([^{}=_]+?)(\{[^}]*\})?(__)?(==#[\w-]+)?([.,:;!?“"–)]*)$/;
+const TOK=/\S*\{[^}]*\}\S*|\S+/g;
+function lookup(w){const k=w.toLowerCase();return D[k]??D[w]??null}
+
+let idx=0;
+P.forEach(text=>{
+  const p=document.createElement('p'); let hl=null; let first=true;
+  for(const raw of text.match(TOK)){
+    const m=raw.match(RX);
+    const sep=document.createTextNode(' ');
+    if(!m){ (hl||p).appendChild(document.createTextNode((first?'':' ')+raw)); first=false; continue; }
+    let [,lead,hOpen,uOpen,core,gl,uClose,hClose,trail]=m;
+    if(hOpen){ hl=document.createElement('span'); hl.className='hl'; if(!first) p.appendChild(sep); p.appendChild(hl); }
+    else if(!first) (hl||p).appendChild(sep);
+    first=false;
+    const host=hl||p;
+    if(lead) host.appendChild(document.createTextNode(lead));
+    const gloss=gl?gl.slice(1,-1):lookup(core);
+    const el=document.createElement('span');
+    el.textContent=core; el.className='w'; el.tabIndex=0; el.dataset.i=idx++;
+    if(gloss) el.dataset.g=gloss; if(gl) el.dataset.gi=gl.slice(1,-1);
+    if(uOpen){el.classList.add('ul');el.dataset.vocab='1'}
+    host.appendChild(el);
+    if(hClose){ hl.dataset.rule=hClose.slice(3); hl=null; }
+    (hClose? p : host).appendChild(document.createTextNode(trail||''));
+  }
+  story.appendChild(p);
+});
+const words=[...story.querySelectorAll('.w')];
+
+/* --- my underlines: on the web stored in the artifact's db (Claude can read them);
+   opened from the computer: kelimeler.js in the same folder (all stories) + browser storage --- */
+let marks=new Map(); // i -> {i,word,gloss}
+let db=null;
+const LS='marks-'+STORY, LOCAL=location.protocol==='file:';
+const FILE={h:null,ok:false,denied:false};
+function readLS(k){try{const v=JSON.parse(localStorage.getItem(k||LS)||'null');return Array.isArray(v)?{t:0,m:v}:v}catch(e){return null}}
+function loadLocal(){const v=readLS();if(v)(v.m||[]).forEach(m=>marks.set(m.i,m))}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({t:Date.now(),m:[...marks.values()]}))}catch(e){}}
+function render(){
+  words.forEach(w=>w.classList.toggle('mine',marks.has(+w.dataset.i)));
+  const items=[...marks.values()].sort((a,b)=>a.i-b.i);document.getElementById('mycount').textContent=items.length;
+  list.innerHTML='';
+  if(!items.length){const li=document.createElement('li');li.className='empty';li.textContent=T('Henüz kelime yok. Bir kelimeye dokun ve „Altını çiz"e bas.');list.appendChild(li);return}
+  items.forEach(m=>{const li=document.createElement('li');const b=document.createElement('b');b.textContent=m.word;const s=document.createElement('span');s.textContent=m.gloss||'';li.append(b,s);
+    li.addEventListener('click',()=>{const w=words[m.i];if(w){setTab('hikaye');w.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>show(w),350)}});list.appendChild(li)});
+}
+/* kelimeler.js = window.KELIMELER={stories:{<story>:{t,m:[...]}}}; a .js file because browsers load it from disk, a .json they block */
+const fileStories=()=>((window.KELIMELER||{}).stories)||{};
+function applyFile(){const f=fileStories()[STORY], l=readLS();
+  if(f&&(!l||(f.t||0)>=(l.t||0))){marks=new Map();(f.m||[]).forEach(m=>marks.set(m.i,m));try{localStorage.setItem(LS,JSON.stringify(f))}catch(e){};render()}}
+function collectAll(){const out=Object.assign({},fileStories());
+  try{for(let k=0;k<localStorage.length;k++){const key=localStorage.key(k);if(!key||key.indexOf('marks-')!==0)continue;const v=readLS(key),s=key.slice(6);if(v&&(!out[s]||(v.t||0)>(out[s].t||0)))out[s]=v}}catch(e){}
+  if(!out[STORY]||!readLS()) out[STORY]={t:Date.now(),m:[...marks.values()]};
+  return out}
+function fileText(){const o={stories:collectAll()};window.KELIMELER=o;
+  return '// Benim kelimelerim (tüm hikâyeler). Bu dosyayı hikâye sayfalarıyla aynı klasörde (hikayeler) tut.\nwindow.KELIMELER = '+JSON.stringify(o,null,1)+';\n'}
+const idbOpen=()=>new Promise((res,rej)=>{const r=indexedDB.open('kelimeler',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function idb(val){const d=await idbOpen();return new Promise((res,rej)=>{const tx=d.transaction('h',val?'readwrite':'readonly'),s=tx.objectStore('h'),r=val?s.put(val,'file'):s.get('file');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function writeFile(interactive){
+  if(window.showSaveFilePicker){
+    try{
+      if(!FILE.h){ if(!interactive) return false;
+        FILE.h=await showSaveFilePicker({suggestedName:'kelimeler.js',types:[{description:'Kelime dosyası',accept:{'text/javascript':['.js']}}]}); try{await idb(FILE.h)}catch(e){} }
+      if(await FILE.h.queryPermission({mode:'readwrite'})!=='granted'){ if(!interactive) return false;
+        if(await FILE.h.requestPermission({mode:'readwrite'})!=='granted'){FILE.denied=true;return false} }
+      const w=await FILE.h.createWritable(); await w.write(fileText()); await w.close(); return true;
+    }catch(e){ if(e&&e.name==='AbortError') return false; FILE.h=null; }
+  }
+  if(!interactive) return false;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([fileText()],{type:'text/javascript'}));a.download='kelimeler.js';document.body.appendChild(a);a.click();a.remove();
+  return 'download';
+}
+function fileNote(msg){ if(!LOCAL||db) return; if(msg){note.textContent=msg;return}
+  const f=fileStories()[STORY], l=readLS(), dirty=l&&(l.m||[]).length+((f&&f.m||[]).length)>0&&(l.t||0)>((f&&f.t)||0);
+  note.textContent = FILE.ok ? T('Kelimelerin hikayeler klasöründeki kelimeler.js dosyasına otomatik kaydediliyor.')
+    : dirty ? T('Dosyaya kaydedilmemiş değişiklik var: „Dosyaya kaydet"e bas (kelimeler.js, hikayeler klasörüne).')
+    : window.KELIMELER ? T('Kelimelerin kelimeler.js dosyasından yüklendi.')
+    : T('kelimeler.js bulunamadı; çizdiğin kelimeler şimdilik bu tarayıcıda. „Dosyaya kaydet" ile dosyayı oluştur.');
+}
+loadLocal(); render();
+if(LOCAL){
+  const bar=document.getElementById('filebar'); if(bar) bar.hidden=false;
+  const sc=document.createElement('script'); sc.src='kelimeler.js'; sc.onload=()=>{applyFile();fileNote()}; sc.onerror=()=>fileNote(); document.head.appendChild(sc);
+  if(window.showSaveFilePicker) idb().then(h=>{if(!h)return;FILE.h=h;return h.queryPermission({mode:'readwrite'}).then(p=>{FILE.ok=p==='granted';fileNote()})}).catch(()=>{});
+  document.getElementById('fsave')?.addEventListener('click',async()=>{const r=await writeFile(true);FILE.ok=r===true;
+    fileNote(r==='download'?T('kelimeler.js İndirilenler klasörüne kaydedildi. Onu hikayeler klasörüne taşı (eskisinin yerine).'):r===true?T('Kaydedildi. Bundan sonra her değişiklik kelimeler.js dosyasına otomatik yazılır.'):undefined)});
+  const fin=document.getElementById('fin');
+  document.getElementById('fload')?.addEventListener('click',()=>fin.click());
+  fin?.addEventListener('change',async()=>{const f=fin.files[0];if(!f)return;try{const t=await f.text();const o=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
+    window.KELIMELER=o;for(const s in (o.stories||{})){const l=readLS('marks-'+s);if(!l||(o.stories[s].t||0)>=(l.t||0))try{localStorage.setItem('marks-'+s,JSON.stringify(o.stories[s]))}catch(e){}}
+    marks=new Map();loadLocal();render();fileNote(T('Kelimeler dosyadan yüklendi.'))}catch(e){fileNote(T('Bu dosya okunamadı.'))}fin.value=''});
+}
+(async()=>{
+  try{db=await window.claude?.use?.('db')}catch(e){db=null}
+  if(!db){ if(!LOCAL) note.textContent=T('Çizdiğin kelimeler bu tarayıcıda saklanıyor.'); else fileNote(); return}
+  const t=setTimeout(()=>{note.textContent=T('Kayıtlara ulaşılamadı; çizgiler şimdilik bu tarayıcıda saklanıyor.')},10000);
+  db.collection('marks').where('story','==',STORY).onSnapshot(snap=>{
+    clearTimeout(t); marks=new Map();
+    snap.docs.forEach(d=>{const v=d.data();if(v)marks.set(v.i,{i:v.i,word:v.word,gloss:v.gloss})});
+    saveLocal(); render(); note.textContent=T('Çizdiğin kelimeler kaydediliyor; Claude da bu listeyi görebilir.');
+  },()=>{clearTimeout(t);note.textContent=T('Kayıtlara ulaşılamadı; çizgiler şimdilik bu tarayıcıda saklanıyor.')});
+})();
+async function toggleMark(w){
+  const i=+w.dataset.i, id=STORY+'-'+i, on=!marks.has(i);
+  const rec={i,word:w.textContent,gloss:w.dataset.g||''};
+  if(on) marks.set(i,rec); else marks.delete(i);
+  saveLocal(); render(); show(w);
+  if(LOCAL&&!db){ const r=await writeFile(!!FILE.h&&!FILE.denied); FILE.ok=r===true; fileNote(); return }
+  if(!db) return;
+  try{ if(on) await db.collection('marks').doc(id).set({story:STORY,i,word:rec.word,gloss:rec.gloss,ts:Date.now()}); else await db.collection('marks').doc(id).delete(); }
+  catch(e){ note.textContent=T('Kaydedilemedi (')+(e&&e.code||'hata')+T('); çizgi bu tarayıcıda duruyor.') }
+}
+
+let active=null;
+function show(el){
+  if(active) active.classList.remove('active');
+  active=el; el.classList.add('active');
+  const hlEl=el.closest('.hl'); const r=hlEl?((LANG!=='tr'&&RL[LANG])?RL[LANG]:RULES)[hlEl.dataset.rule]:null;
+  pop.innerHTML='';
+  const h=document.createElement('div');h.className='head';h.textContent=el.textContent;pop.appendChild(h);
+  if(el.dataset.g){const g=document.createElement('div');g.className='gloss';g.textContent=el.dataset.g;pop.appendChild(g)}
+  if(el.dataset.vocab){const t=document.createElement('div');t.className='tag';t.textContent=T('Bölüm kelimesi');pop.appendChild(t)}
+  if(r){const b=document.createElement('div');b.className='rule';const s=document.createElement('b');s.textContent=r[0];b.appendChild(s);b.appendChild(document.createTextNode(r[1]));pop.appendChild(b)}
+  const btn=document.createElement('button');btn.type='button';btn.className='mark';
+  btn.textContent=marks.has(+el.dataset.i)?T('Çizgiyi kaldır'):T('Altını çiz');
+  btn.addEventListener('click',e=>{e.stopPropagation();toggleMark(el)});pop.appendChild(btn);
+  pop.hidden=false;
+  const rect=el.getBoundingClientRect(), pw=pop.offsetWidth, ph=pop.offsetHeight;
+  let left=rect.left+window.scrollX+rect.width/2-pw/2;
+  left=Math.max(window.scrollX+16,Math.min(left,window.scrollX+document.documentElement.clientWidth-pw-16));
+  let top=rect.bottom+window.scrollY+8;
+  if(rect.bottom+ph+16>window.innerHeight && rect.top-ph-8>0) top=rect.top+window.scrollY-ph-8;
+  pop.style.left=left+'px'; pop.style.top=top+'px';
+}
+function hide(){pop.hidden=true;if(active){active.classList.remove('active');active=null}}
+story.addEventListener('click',e=>{const w=e.target.closest('.w');if(w){e.stopPropagation();active===w?hide():show(w)}});
+story.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('w')){e.preventDefault();show(e.target)}if(e.key==='Escape')hide()});
+document.addEventListener('click',e=>{if(!pop.contains(e.target))hide()});
+window.addEventListener('resize',hide);
+
+const TABS=['hikaye','gramer','kelimeler','alistirmalar','kelimelerim'];
+function setTab(t){ if(!TABS.includes(t)) t='hikaye'; hide();
+  TABS.forEach(x=>{document.getElementById('p-'+x).hidden=x!==t;document.getElementById('t-'+x).setAttribute('aria-selected',x===t)});
+  if(location.hash!=='#'+t){try{history.replaceState(null,'','#'+t)}catch(e){}} }
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{setTab(b.dataset.tab);window.scrollTo({top:0})}));
+window.addEventListener('hashchange',()=>setTab(location.hash.slice(1)));
+document.querySelectorAll('.ex .toggle').forEach(b=>b.addEventListener('click',()=>{const e=b.closest('.ex');e.classList.toggle('show');b.textContent=e.classList.contains('show')?T('Çözümü gizle'):T('Çözümü göster')}));
+setTab(location.hash.slice(1));
+
+/* --- read aloud: Claude voice (tts), else the browser's German voice; one line per paragraph; follows the spoken word; stop keeps the place --- */
+(function(){
+  const btn=document.getElementById('readbtn'), rst=document.getElementById('restartbtn'), st=document.getElementById('readst'), slow=document.getElementById('slow');
+  const SP=260, CP=110, LEAD=380;
+  let sync=0; try{sync=+localStorage.getItem('readSync')||0}catch(e){}
+  const sv=document.getElementById('syncv'), sbox=document.getElementById('syncbox');
+  const showSync=()=>{sv.textContent=(sync>0?'+':'')+sync};
+  const setSync=d=>{sync=Math.max(-6,Math.min(10,sync+d));showSync();try{localStorage.setItem('readSync',sync)}catch(e){}};
+  document.getElementById('syncm').addEventListener('click',()=>setSync(-1));document.getElementById('syncp').addEventListener('click',()=>setSync(1));showSync(); /* pause after a sentence / a comma (ms), small head start */
+  /* one unit per paragraph: its words, where each starts in the spoken text, and the pauses before it */
+  /* timing model for a run of words: where each word starts in the spoken text and the pauses before it */
+  const model=(p,ws)=>{
+    const gap=(a,b)=>{const r=document.createRange();r.setStartAfter(a);if(b)r.setEndBefore(b);else r.setEnd(p,p.childNodes.length);return r.toString()};
+    const all=[...p.querySelectorAll('.w')];
+    let text='',offs=[],sp=[],cp=[],S=0,C=0,cuts=[];
+    ws.forEach((w,k)=>{offs.push(text.length);sp.push(S);cp.push(C);const g=gap(w,all[all.indexOf(w)+1]||null);text+=w.textContent+g;
+      if(/[.!?]/.test(g)){S++;cuts.push(k)}else if(/[,;:–]/.test(g))C++});
+    return {p,words:ws,offs,sp,cp,S,C,cuts,text:text.replace(/\s+/g,' ').trim().slice(0,2000)};
+  };
+  /* one unit per paragraph (Claude voice); the device voice reads sentence by sentence, so the highlight restarts in step at every sentence */
+  const units=[...story.querySelectorAll('p')].map(p=>{
+    const u=model(p,[...p.querySelectorAll('.w')]);
+    u.ss=[];let a=0;[...u.cuts,u.words.length-1].forEach(b=>{if(b>=a){u.ss.push(model(p,u.words.slice(a,b+1)));a=b+1}});
+    return u;
+  });
+  let tts=null, mode=null, playing=false, pos=0, userStop=false, lit=null, mpc=60, lastMs=0, lastUnit=-1;
+  try{const v=+localStorage.getItem('readMpc');if(v>25&&v<110)mpc=v}catch(e){} /* speaking speed learned on this device (ms per character) */
+  const rate=()=>slow.checked?0.8:1;
+  const tAt=(u,k)=>u.offs[k]*mpc+u.sp[k]*SP+u.cp[k]*CP; /* model time at rate 1 */
+  const wordAtMs=(u,ms,lead=LEAD)=>{const t=(ms*rate())*(1+0.07*sync)+lead+140*sync;let k=0;while(k+1<u.words.length&&tAt(u,k+1)<=t)k++;return u.words[k]};
+  const wordAtCh=(u,ch)=>{let k=0;while(k+1<u.offs.length&&u.offs[k+1]<=ch)k++;return u.words[k]};
+  const learn=(u,ms)=>{ if(!u||ms<700||u.text.length<15)return; const m=(ms*rate()-300-u.S*SP-u.C*CP)/u.text.length; if(m>25&&m<110){ mpc=mpc*0.4+m*0.6; try{localStorage.setItem('readMpc',Math.round(mpc))}catch(e){} } };
+  /* follow the spoken word, unless the reader scrolled away on purpose */
+  const nav=document.querySelector('nav.tabs'), bar=document.getElementById('reader'), fol=document.getElementById('followbtn');
+  const setNavH=()=>document.documentElement.style.setProperty('--navh',(nav?nav.offsetHeight:0)+'px'); setNavH(); addEventListener('resize',setNavH);
+  let follow=true, quietUntil=0;
+  const topEdge=()=>bar.getBoundingClientRect().bottom+12;
+  const inView=w=>{const r=w.getBoundingClientRect();return r.top>=topEdge()&&r.bottom<=innerHeight*0.8};
+  const goTo=w=>{const r=w.getBoundingClientRect();scrollBy({top:r.top+r.height/2-(topEdge()+innerHeight)/2,behavior:'smooth'})};
+  /* ignore trackpad momentum right after pressing play and tiny inertia ticks; follow resumes by itself once the spoken word is back on screen */
+  const manual=e=>{ if(!playing||performance.now()<quietUntil)return; if(e&&e.type==='wheel'&&Math.abs(e.deltaY)<4)return; follow=false; fol.hidden=false; };
+  ['wheel','touchmove'].forEach(ev=>addEventListener(ev,manual,{passive:true}));
+  addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key)&&e.target===document.body)manual()});
+  fol.addEventListener('click',()=>{follow=true;fol.hidden=true;if(lit)goTo(lit)});
+  const light=w=>{ if(lit===w)return; if(lit)lit.classList.remove('speaking'); lit=w; if(!w)return; w.classList.add('speaking');
+    if(!follow){ if(inView(w)){follow=true;fol.hidden=true} return }
+    if(!inView(w)) goTo(w) };
+  const ui=s=>{ bar.classList.toggle('on',s!=='idle'); if(s==='play')quietUntil=performance.now()+1500; if(s!=='play'){fol.hidden=true;follow=true} btn.textContent=s==='play'?T('■ Durdur'):s==='paused'?T('▶ Kaldığı yerden devam et'):T('▶ Sesli oku');
+    rst.hidden=s!=='paused'; if(s==='idle')light(null); if(s==='paused'&&units[pos]){follow=false;light(units[pos].words[0]);follow=true} };
+  const finished=()=>{playing=false;pos=0;ui('idle')};
+  const paused=()=>{playing=false;ui('paused')};
+  const synthOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
+  const uid=id=>{const i=+String(id||'').replace('p','');return isNaN(i)||i<0||i>=units.length?-1:i};
+  (async()=>{
+    try{tts=await window.claude?.use?.('tts')}catch(e){tts=null}
+    if(tts){mode='tts'; sbox.hidden=false;
+      tts.onLine(({id})=>{const i=uid(id);if(i<0||!playing)return; if(i!==lastUnit){if(lastUnit>=0)learn(units[lastUnit],lastMs);lastUnit=i;lastMs=0} pos=i; light(units[i].words[0])});
+      if(tts.onPosition) tts.onPosition(({ms,id})=>{const i=uid(id);if(i<0||!playing||i!==lastUnit)return; lastMs=ms; light(wordAtMs(units[i],ms))});
+      tts.onState(({state,reason})=>{if(state!=='idle')return;
+        if(userStop||reason==='viewer_stopped'||reason==='time_limit'||reason==='hidden'||reason==='interrupted'){userStop=false;if(playing||lit)paused()}
+        else if(reason==='not_granted'||reason==='unavailable'){paused();fallback()}
+        else if(reason==='rate_limited'){paused();st.textContent=T('Şu an çok fazla okuma yapıldı, biraz sonra tekrar dene.')}
+        else if(reason==='replaced'){}
+        else if(reason==='completed'){if(playing)finished()}
+        else if(playing){paused();st.textContent=T('Okuma kesildi. „Kaldığı yerden devam et" ile sürdürebilirsin.')}});
+    } else if(synthOK){mode='synth'} else {mode=null}
+  })();
+  function fallback(){ if(synthOK){mode='synth';st.textContent=''} else {mode=null;st.textContent=T('Bu cihazda sesli okuma desteklenmiyor.')} }
+  let synthGen=0;
+  function startSynth(from){
+    const v=speechSynthesis.getVoices().find(v=>/^de/i.test(v.lang));
+    speechSynthesis.cancel(); const gen=++synthGen; let i=from; playing=true; ui('play');
+    const queue=units.slice(from).flatMap((un,j)=>un.ss.map(s=>({s,k:from+j})));
+    const next=()=>{ if(!playing||gen!==synthGen)return; if(i-from>=queue.length){finished();return}
+      const {s:un,k}=queue[i-from], u=new SpeechSynthesisUtterance(un.text); u.lang='de-DE'; if(v)u.voice=v; u.rate=slow.checked?0.8:0.95;
+      let gotB=false, t0=0, timer=null;
+      u.onstart=()=>{if(gen!==synthGen)return;pos=k;light(un.words[0]);t0=performance.now();
+        timer=setInterval(()=>{if(gotB||!playing||gen!==synthGen){clearInterval(timer);return} light(wordAtMs(un,(performance.now()-t0)*u.rate/rate(),0))},100) /* device voice: no head start */};
+      u.onboundary=e=>{if(gen!==synthGen||(e.name&&e.name!=='word'))return;gotB=true;light(wordAtCh(un,e.charIndex))};
+      setTimeout(()=>{if(!gotB&&playing&&gen===synthGen)sbox.hidden=false},2500);
+      u.onend=()=>{clearInterval(timer);if(!playing||gen!==synthGen)return;if(!gotB)learn(un,(performance.now()-t0)*u.rate/rate());i++;next()};
+      u.onerror=()=>{clearInterval(timer);if(playing&&gen===synthGen)paused()};
+      speechSynthesis.speak(u)};
+    next();
+  }
+  function startFrom(from){
+    st.textContent=mode==='tts'?T('Claude sesi'):(mode==='synth'||synthOK)?T('Cihazın sesi'):''; pos=from; lastMs=0; lastUnit=-1;
+    if(mode==='tts'){
+      playing=true; userStop=false; ui('play'); light(units[from].words[0]);
+      const lines=units.slice(from).map((u,k)=>({text:u.text,id:'p'+(from+k)}));
+      tts.speak(lines,{language:'de-DE',rate:rate()}).catch(e=>{ if(!e)return;
+        if(e.code==='not_granted'||e.code==='unavailable'){paused();fallback()}
+        else if(e.code==='rate_limited'){paused();st.textContent=T('Şu an çok fazla okuma yapıldı, biraz sonra tekrar dene.')}
+        else if(e.code==='busy'){paused();st.textContent=T('Şu an okunamıyor, birazdan tekrar dene.')}
+        else if(e.code==='no_gesture'){paused();st.textContent=T('Tekrar dokun.')}
+        else if(e.code!=='stopped'&&playing){paused();st.textContent=T('Okuma başlatılamadı.')} });
+    } else if(mode==='synth'){ startSynth(from); }
+    else { if(synthOK){mode='synth';startSynth(from)} else st.textContent=T('Bu cihazda sesli okuma desteklenmiyor.'); }
+  }
+  function stop(){ if(!playing)return; userStop=true; playing=false; if(mode==='tts') tts.stop().catch(()=>{}); else {synthGen++;speechSynthesis.cancel()} paused(); }
+  btn.addEventListener('click',()=>{ if(playing) stop(); else startFrom(rst.hidden?0:pos); });
+  rst.addEventListener('click',()=>{ startFrom(0); });
+  slow.addEventListener('change',()=>{ if(mode==='tts'&&tts.setRate) tts.setRate(rate()).catch(()=>{}) });
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',stop));
+})();
+
+/* --- language switch (trial): glosses, rules and page texts in tr / en / es / ru --- */
+function glossFor(el,l){const gi=el.dataset.gi,w=el.textContent;
+  if(l==='tr'||!DL[l]) return gi??lookup(w);
+  if(gi!=null) return INL[l][gi]??gi;
+  return DL[l][w.toLowerCase()]??DL[l][w]??lookup(w)}
+function retext(el){if(!el)return;const c=el.textContent;for(const k in UI.en){if(c===k||LANGS.some(l=>UI[l]&&UI[l][k]===c)){el.textContent=T(k);return}}}
+function applyLang(l){LANG=LANGS.includes(l)?l:'tr';try{localStorage.setItem('lang',LANG)}catch(e){}
+  hide();
+  words.forEach(w=>{const g=glossFor(w,LANG);if(g)w.dataset.g=g;else delete w.dataset.g});
+  document.querySelectorAll('[data-lang]').forEach(e=>e.hidden=e.dataset.lang!==LANG);
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T(e.dataset.t));
+  document.querySelectorAll('#langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===LANG));
+  ['readbtn','readst','savenote'].forEach(id=>retext(document.getElementById(id)));
+  document.querySelectorAll('.ex .toggle, #mylist li.empty').forEach(retext);
+  document.documentElement.dataset.ui=LANG;
+}
+document.querySelectorAll('#langs button').forEach(b=>b.addEventListener('click',()=>applyLang(b.dataset.l)));
+applyLang(LANG);
+</script>
+
+<script>
+{const L=(()=>{try{return localStorage.getItem('lang')||'tr'}catch(e){return 'tr'}})();
+const AV=["tr", "en", "es", "ru"];if(window.name!=='import-sync')try{localStorage.setItem('lastStory','geschichten/K3M1-der-umweg.html')}catch(e){}
+const B={tr:'← Hikâyeler',en:'← Stories',es:'← Historias',ru:'← Рассказы'};
+const N={en:'This story is only available in Turkish for now. Word glosses, grammar and exercises are shown in Turkish.',
+es:'Por ahora esta historia solo está en turco. Las traducciones, la gramática y los ejercicios aparecen en turco.',
+ru:'Пока этот рассказ есть только на турецком. Переводы слов, грамматика и упражнения показаны на турецком.'};
+const LG={tr:'TR',en:'EN',es:'ES',ru:'RU'};
+const shown=AV.includes(L)?L:'tr';
+const bar=document.createElement('div');bar.className='appbar';
+const a=document.createElement('a');a.href='../index.html';a.textContent=B[L]||B.tr;
+const s=document.createElement('span');s.className='lg';s.textContent=LG[shown];
+const TT={tr:['Karanlık temaya geç','Aydınlık temaya geç'],en:['Switch to dark theme','Switch to light theme'],
+es:['Cambiar al tema oscuro','Cambiar al tema claro'],ru:['Включить тёмную тему','Включить светлую тему']};
+const rt=document.createElement('span');rt.className='rt';
+const th=document.createElement('button');th.type='button';th.className='thm';
+const sync=()=>{const dk=!!(window.DeuleTheme&&DeuleTheme.isDark());th.textContent=dk?'☀':'☾';
+th.setAttribute('aria-label',(TT[L]||TT.tr)[dk?1:0]);th.title=th.getAttribute('aria-label')};
+th.addEventListener('click',()=>{if(window.DeuleTheme)DeuleTheme.set(DeuleTheme.isDark()?'light':'dark')});
+document.addEventListener('deule-theme',sync);sync();if(!window.DeuleTheme)th.hidden=true;
+rt.append(th,s);bar.append(a,rt);const m=document.querySelector('main');if(m)m.prepend(bar);
+if(!AV.includes(L)&&N[L]){const p=document.createElement('p');p.className='trnote';p.lang=L;p.textContent=N[L];
+const h=document.querySelector('main header');if(h)h.after(p)}}
+</script>
+<script src="../srs.js"></script>
+<script src="../story-srs.js"></script>
+<script src="../story-extra.js"></script>
