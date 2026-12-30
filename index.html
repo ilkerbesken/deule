@@ -190,6 +190,14 @@ nav.tabs button{flex:0 1 200px;border:0;background:none;min-height:60px;cursor:p
 nav.tabs button svg{width:24px;height:24px}
 nav.tabs button[aria-selected=true]{color:var(--accent)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.acct-l{color:var(--muted);margin-top:4px}
+/* new-story popup */
+#news{width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 48px);overflow:auto;border:1px solid var(--line);border-radius:18px;padding:22px 18px 18px;background:var(--paper);color:var(--ink)}
+#news::backdrop{background:rgba(0,0,0,.5)}
+#news h2{font:600 24px/1.2 var(--f-text);margin:0 0 4px}
+#news p{margin:0 0 14px;color:var(--muted);font-size:14px}
+#news ul{margin:0 0 16px}
+#news .btn{width:100%}
 </style>
 </head>
 <body>
@@ -227,6 +235,7 @@ nav.tabs button[aria-selected=true]{color:var(--accent)}
       <h2 id="acct-h"></h2>
       <p id="acct-p"></p>
       <div class="status" id="acct-s" aria-live="polite"></div>
+      <div class="status acct-l" id="acct-l" aria-live="polite" hidden></div>
       <div class="wbtns" style="margin-top:12px"><button type="button" class="btn alt" id="acct-sync"></button><button type="button" class="btn alt" id="acct-out"></button></div>
     </div>
     <div class="card">
@@ -273,6 +282,8 @@ nav.tabs button[aria-selected=true]{color:var(--accent)}
       <span id="tl-set"></span></button>
   </nav>
 </div>
+
+<dialog id="news" aria-labelledby="news-h"><h2 id="news-h"></h2><p id="news-p"></p><ul class="list" id="news-l"></ul><button type="button" class="btn" id="news-x"></button></dialog>
 
 <script src="stories.js"></script>
 <script src="srs.js"></script>
@@ -616,10 +627,38 @@ function renderCard(){
   $('knew').addEventListener('click',()=>next(true));$('hard').addEventListener('click',()=>next(false));$(sess.ans[sess.k]===false?'hard':'knew').focus();
 }
 
+// --- popup on the first open after new stories were added (user request 2026-12-30) ---
+// 'deule-…' keys stay on this device, so every device announces a story once
+const NUI={
+ tr:{h1:'Yeni hikâye eklendi',hn:'{n} yeni hikâye eklendi',p:'Hemen okumak için dokun.',x:'Tamam'},
+ en:{h1:'New story added',hn:'{n} new stories added',p:'Tap to read it now.',x:'OK'},
+ es:{h1:'Nueva historia',hn:'{n} historias nuevas',p:'Toca para leer ahora.',x:'Aceptar'},
+ ru:{h1:'Новый рассказ',hn:'Новых рассказов: {n}',p:'Нажмите, чтобы прочитать сейчас.',x:'Понятно'}};
+const K_SEEN='deule-seen-stories';
+function markSeen(){put(K_SEEN,JSON.stringify(S.map(s=>s.file)))}
+function news(){
+  const d=$('news');if(!S.length||d.open||!d.showModal)return;
+  let seen=null;try{seen=JSON.parse(get(K_SEEN))}catch(e){}
+  if(!Array.isArray(seen)){
+    // first run with this feature: a new device knows nothing as "new"; a device already in use gets the Kapitel 3 stories of December 2026
+    if(!get('lastStory')){markSeen();return}
+    seen=S.filter(s=>s.k<3).map(s=>s.file);
+  }
+  const nw=S.filter(s=>!seen.includes(s.file));if(!nw.length)return;
+  const u=NUI[L]||NUI.tr;
+  $('news-h').textContent=nw.length>1?fill(u.hn,{n:nw.length}):u.h1;$('news-p').textContent=u.p;$('news-x').textContent=u.x;
+  $('news-l').innerHTML=nw.map(s=>`<li><a href="${esc(s.file)}" data-f="${esc(s.file)}"><span class="mod" aria-hidden="true">M${s.m}</span><span class="t"><b lang="de">${esc(s.title)}</b><small lang="de">Kapitel ${s.k}${s.topic?' · '+esc(s.topic):''}</small></span><span aria-hidden="true">→</span></a></li>`).join('');
+  $('news-l').querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{markSeen();put('lastStory',a.dataset.f)}));
+  d.showModal();
+}
+$('news-x').addEventListener('click',()=>$('news').close());
+$('news').addEventListener('close',markSeen);
+$('news').addEventListener('click',e=>{if(e.target===$('news'))$('news').close()}); // tap outside
+
 function show(){
   const has=!!L;
   $('start').hidden=has; $('app').hidden=!has;
-  if(has) renderApp(); else renderStart();
+  if(has){renderApp();news()} else renderStart();
 }
 
 $('tab-list').addEventListener('click',()=>tab('list'));
@@ -629,17 +668,19 @@ $('duebox').addEventListener('click',()=>tab('rev'));
 addEventListener('pageshow',()=>{if(L){renderDue();if(!$('v-rev').hidden&&!sess)renderRev()}});
 // --- account and sync (Supabase via cloud.js; user request 2026-12-21) ---
 const AUI={
- tr:{h:'Hesap',p:'Giriş yaptığın hesap: {e}. Kelimelerin, tekrar kartların, serin ve ayarların bu hesapta saklanır; başka bir cihazda aynı hesapla giriş yapınca hepsi gelir.',ok:'Eşitlendi · {t}',busy:'Eşitleniyor…',off:'Çevrimdışı. Değişiklikler bağlantı gelince yüklenecek.',wait:'{n} değişiklik yüklenmeyi bekliyor.',err:'Eşitlenemedi: {m}',sync:'Şimdi eşitle',out:'Çıkış yap',force:'Yine de çıkış yap',pend:'Bazı değişiklikler henüz yüklenmedi. Çıkış yaparsan bu cihazdaki son değişiklikler kaybolur. İnternete bağlanıp tekrar dene.'},
- en:{h:'Account',p:'Signed in as {e}. Your words, review cards, streak and settings are kept in this account; sign in with it on another device and everything is there.',ok:'Synced · {t}',busy:'Syncing…',off:'Offline. Changes will upload when you are back online.',wait:'{n} changes waiting to upload.',err:'Could not sync: {m}',sync:'Sync now',out:'Sign out',force:'Sign out anyway',pend:'Some changes have not been uploaded yet. If you sign out, the latest changes on this device are lost. Connect to the internet and try again.'},
- es:{h:'Cuenta',p:'Sesión iniciada como {e}. Tus palabras, tarjetas, racha y ajustes se guardan en esta cuenta; inicia sesión con ella en otro dispositivo y todo estará allí.',ok:'Sincronizado · {t}',busy:'Sincronizando…',off:'Sin conexión. Los cambios se subirán cuando vuelvas a estar en línea.',wait:'{n} cambios esperan para subirse.',err:'No se pudo sincronizar: {m}',sync:'Sincronizar ahora',out:'Cerrar sesión',force:'Cerrar sesión de todos modos',pend:'Algunos cambios aún no se han subido. Si cierras sesión, se pierden los últimos cambios de este dispositivo. Conéctate a internet e inténtalo de nuevo.'},
- ru:{h:'Аккаунт',p:'Ты вошёл как {e}. Слова, карточки, серия и настройки хранятся в этом аккаунте; войди с ним на другом устройстве, и всё будет там.',ok:'Синхронизировано · {t}',busy:'Синхронизация…',off:'Нет сети. Изменения загрузятся, когда появится интернет.',wait:'Ожидают загрузки изменений: {n}.',err:'Не удалось синхронизировать: {m}',sync:'Синхронизировать',out:'Выйти',force:'Всё равно выйти',pend:'Часть изменений ещё не загружена. Если выйти, последние изменения на этом устройстве пропадут. Подключись к интернету и попробуй снова.'}};
+ tr:{h:'Hesap',p:'Giriş yaptığın hesap: {e}. Kelimelerin, tekrar kartların, serin ve ayarların bu hesapta saklanır; başka bir cihazda aynı hesapla giriş yapınca hepsi gelir.',ok:'Son eşitleme: {t}',busy:'Eşitleniyor…',off:'Çevrimdışı. Değişiklikler bağlantı gelince yüklenecek.',wait:'{n} değişiklik yüklenmeyi bekliyor.',err:'Eşitlenemedi: {m}',sync:'Şimdi eşitle',out:'Çıkış yap',force:'Yine de çıkış yap',pend:'Bazı değişiklikler henüz yüklenmedi. Çıkış yaparsan bu cihazdaki son değişiklikler kaybolur. İnternete bağlanıp tekrar dene.'},
+ en:{h:'Account',p:'Signed in as {e}. Your words, review cards, streak and settings are kept in this account; sign in with it on another device and everything is there.',ok:'Last synced: {t}',busy:'Syncing…',off:'Offline. Changes will upload when you are back online.',wait:'{n} changes waiting to upload.',err:'Could not sync: {m}',sync:'Sync now',out:'Sign out',force:'Sign out anyway',pend:'Some changes have not been uploaded yet. If you sign out, the latest changes on this device are lost. Connect to the internet and try again.'},
+ es:{h:'Cuenta',p:'Sesión iniciada como {e}. Tus palabras, tarjetas, racha y ajustes se guardan en esta cuenta; inicia sesión con ella en otro dispositivo y todo estará allí.',ok:'Última sincronización: {t}',busy:'Sincronizando…',off:'Sin conexión. Los cambios se subirán cuando vuelvas a estar en línea.',wait:'{n} cambios esperan para subirse.',err:'No se pudo sincronizar: {m}',sync:'Sincronizar ahora',out:'Cerrar sesión',force:'Cerrar sesión de todos modos',pend:'Algunos cambios aún no se han subido. Si cierras sesión, se pierden los últimos cambios de este dispositivo. Conéctate a internet e inténtalo de nuevo.'},
+ ru:{h:'Аккаунт',p:'Ты вошёл как {e}. Слова, карточки, серия и настройки хранятся в этом аккаунте; войди с ним на другом устройстве, и всё будет там.',ok:'Последняя синхронизация: {t}',busy:'Синхронизация…',off:'Нет сети. Изменения загрузятся, когда появится интернет.',wait:'Ожидают загрузки изменений: {n}.',err:'Не удалось синхронизировать: {m}',sync:'Синхронизировать',out:'Выйти',force:'Всё равно выйти',pend:'Часть изменений ещё не загружена. Если выйти, последние изменения на этом устройстве пропадут. Подключись к интернету и попробуй снова.'}};
 let outForce=false;
 function acctCard(){const C=window.DeuleCloud,box=$('acct');if(!C||C.mode!=='cloud'||!L){box.hidden=true;return}
   const a=AUI[L]||AUI.tr,i=C.info();box.hidden=false;
   $('acct-h').textContent=a.h;$('acct-p').textContent=fill(a.p,{e:i.email||'—'});
   $('acct-sync').textContent=a.sync;$('acct-out').textContent=outForce?a.force:a.out;
-  const t=i.last?new Date(i.last).toLocaleTimeString(L,{hour:'2-digit',minute:'2-digit'}):'—';
-  $('acct-s').textContent=outForce?a.pend:i.busy?a.busy:i.error==='offline'?a.off:i.error?fill(a.err,{m:i.error}):i.pending?fill(a.wait,{n:i.pending}):fill(a.ok,{t})}
+  // the last sync (date and time) stays visible until the next one; what is going on now stands above it
+  const st=outForce?a.pend:i.busy?a.busy:i.error==='offline'?a.off:i.error?fill(a.err,{m:i.error}):i.pending?fill(a.wait,{n:i.pending}):'';
+  $('acct-s').textContent=st;$('acct-s').hidden=!st;$('acct-l').hidden=!i.last;
+  $('acct-l').textContent=i.last?fill(a.ok,{t:new Date(i.last).toLocaleString(L,{dateStyle:'medium',timeStyle:'short'})}):''}
 $('acct-sync').addEventListener('click',()=>{window.DeuleCloud&&window.DeuleCloud.sync()});
 $('acct-out').addEventListener('click',async()=>{const C=window.DeuleCloud;if(!C)return;
   try{await C.signOut(outForce)}catch(e){if(e&&e.code==='pending'){outForce=true;acctCard()}}});
