@@ -649,7 +649,18 @@ addEventListener('deule-sync',()=>{const nl=get('lang');if(LANGS.includes(nl))L=
 $('langchip').addEventListener('click',()=>tab('set'));
 show();
 
-if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+// new stories show up by themselves: check for an update at start and whenever the app comes back to the front,
+// then reload once the new version is ready – only on the story list, never in the middle of a review or in settings
+if('serviceWorker' in navigator){try{
+  const SW=navigator.serviceWorker;let had=!!SW.controller,upd=false,last=Date.now();
+  const go=()=>{if(upd&&!$('v-list').hidden){upd=false;location.reload()}};
+  SW.addEventListener('controllerchange',()=>{if(had)upd=true;had=true;go()});
+  $('tab-list').addEventListener('click',go);
+  SW.register('sw.js',{updateViaCache:'none'}).then(r=>{
+    r.update().catch(()=>{});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-last>60000){last=Date.now();r.update().catch(()=>{})}});
+  }).catch(()=>{});
+}catch(e){}}
 }
 </script>
 </body>
