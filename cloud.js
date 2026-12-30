@@ -212,7 +212,7 @@ function sync() {
   pulling = (async () => {
     status.busy = true; emit('deule-status', info());
     try {
-      const s = await live(); if (!s) return;
+      const s = await live(); if (!s) { if (session) status.error = 'offline'; return; }
       const { rows: all, cursor } = await adapter.changes(s, meta.cursor);
       // only rows this device does not have yet (its own uploads come back here and are skipped)
       const rows = all.filter(r => synced(r.key) && meta.seen[r.key] !== r.clientTs);
@@ -233,8 +233,10 @@ function sync() {
       } finally { applying = false; }
       meta.cursor = cursor; meta.lastPull = Date.now(); saveMeta();
       if (changed.length) emit('deule-sync', { changed });
+      status.error = '';
       await push();
-      status.error = status.error === 'offline' ? '' : status.error;
+      // also when there was nothing to upload: the time of the last successful sync (user request 2026-12-30)
+      if (!status.error) { status.last = meta.last = Date.now(); saveMeta(); }
     } catch (e) { status.error = e.code === 'offline' ? 'offline' : e.message; if (e.status === 401) expired(); }
     finally { status.busy = false; pulling = null; emit('deule-status', info()); }
   })();
