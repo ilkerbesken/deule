@@ -191,6 +191,11 @@ nav.tabs button svg{width:24px;height:24px}
 nav.tabs button[aria-selected=true]{color:var(--accent)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .acct-l{color:var(--muted);margin-top:4px}
+/* new-story counter in the header, opens the popup */
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#newsbtn{flex:none;min-width:48px;min-height:48px;margin:-6px -4px -6px 0;padding:0;border:0;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#newsbtn span{min-width:38px;height:38px;padding:0 8px;border-radius:999px;background:#ffd23f;color:#1d2320;font:600 16px/38px var(--f-ui);text-align:center}
+#newsbtn:focus-visible{outline-color:#fff;border-radius:999px}
 /* new-story popup */
 #news{width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 48px);overflow:auto;border:1px solid var(--line);border-radius:18px;padding:22px 18px 18px;background:var(--paper);color:var(--ink)}
 #news::backdrop{background:rgba(0,0,0,.5)}
@@ -213,7 +218,7 @@ nav.tabs button[aria-selected=true]{color:var(--accent)}
 
 <div id="app" hidden>
   <header class="top"><div class="in">
-    <h1 id="h-title">Deule</h1>
+    <div class="hrow"><h1 id="h-title">Deule</h1><button type="button" id="newsbtn" aria-haspopup="dialog" hidden><span></span></button></div>
     <p id="h-sub"></p>
     <button type="button" class="chip" id="langchip"></button>
   </div></header>
@@ -396,7 +401,7 @@ function renderApp(){
         <span class="mod" aria-hidden="true">M${s.m}</span>
         <span class="t"><b lang="de">${esc(s.title)}</b><small lang="de">Modul ${s.m}${s.topic?' · '+esc(s.topic):''}</small></span>
         ${ok?(L==='tr'?'':`<span class="badge ok">${esc(u.ok)}</span>`):`<span class="badge tr">${esc(u.onlyTr)}</span>`}</a></li>`}).join('')}</ul></details>`).join('');
-  $('list').querySelectorAll('a[data-f]').forEach(a=>a.addEventListener('click',()=>put('lastStory',a.dataset.f)));
+  $('list').querySelectorAll('a[data-f]').forEach(a=>a.addEventListener('click',()=>{openedStory(a.dataset.f);put('lastStory',a.dataset.f)}));
   const nt=$('trnote'); nt.hidden=L==='tr'||m===n; nt.textContent=u.note;
 
   // settings
@@ -411,6 +416,7 @@ function renderApp(){
   $('set-about-h').textContent=u.aboutH; $('set-about-p').textContent=fill(u.about,{n,m});
   wordsCard();
   acctCard();
+  newsBadge();
 }
 
 // --- light / dark theme choice (user request 2026-12-21); theme.js applies it on every page ---
@@ -627,7 +633,7 @@ function renderCard(){
   $('knew').addEventListener('click',()=>next(true));$('hard').addEventListener('click',()=>next(false));$(sess.ans[sess.k]===false?'hard':'knew').focus();
 }
 
-// --- popup on the first open after new stories were added (user request 2026-12-30) ---
+// --- new stories: a "+n" counter at the right of the header; only a tap on it opens the popup (user request 2026-12-30) ---
 // 'deule-…' keys stay on this device, so every device announces a story once
 const NUI={
  tr:{h1:'Yeni hikâye eklendi',hn:'{n} yeni hikâye eklendi',p:'Hemen okumak için dokun.',x:'Tamam'},
@@ -635,22 +641,32 @@ const NUI={
  es:{h1:'Nueva historia',hn:'{n} historias nuevas',p:'Toca para leer ahora.',x:'Aceptar'},
  ru:{h1:'Новый рассказ',hn:'Новых рассказов: {n}',p:'Нажмите, чтобы прочитать сейчас.',x:'Понятно'}};
 const K_SEEN='deule-seen-stories';
-function markSeen(){put(K_SEEN,JSON.stringify(S.map(s=>s.file)))}
-function news(){
-  const d=$('news');if(!S.length||d.open||!d.showModal)return;
+function markSeen(){put(K_SEEN,JSON.stringify(S.map(s=>s.file)));newsBadge()}
+function newStories(){
   let seen=null;try{seen=JSON.parse(get(K_SEEN))}catch(e){}
   if(!Array.isArray(seen)){
     // first run with this feature: a new device knows nothing as "new"; a device already in use gets the Kapitel 3 stories of December 2026
-    if(!get('lastStory')){markSeen();return}
-    seen=S.filter(s=>s.k<3).map(s=>s.file);
+    seen=(get('lastStory')?S.filter(s=>s.k<3):S).map(s=>s.file);
+    put(K_SEEN,JSON.stringify(seen));
   }
-  const nw=S.filter(s=>!seen.includes(s.file));if(!nw.length)return;
+  return S.filter(s=>!seen.includes(s.file));
+}
+// a new story opened from the list is not new any more
+function openedStory(f){const left=newStories().filter(s=>s.file!==f).map(s=>s.file);put(K_SEEN,JSON.stringify(S.map(s=>s.file).filter(x=>!left.includes(x))));newsBadge()}
+const newsTitle=n=>{const u=NUI[L]||NUI.tr;return n>1?fill(u.hn,{n}):u.h1};
+function newsBadge(){
+  const n=S.length&&$('news').showModal?newStories().length:0,b=$('newsbtn');b.hidden=!n;
+  if(n){b.firstChild.textContent='+'+n;b.setAttribute('aria-label',newsTitle(n));b.title=newsTitle(n)}
+}
+function news(){
+  const d=$('news'),nw=newStories();if(d.open||!nw.length)return;
   const u=NUI[L]||NUI.tr;
-  $('news-h').textContent=nw.length>1?fill(u.hn,{n:nw.length}):u.h1;$('news-p').textContent=u.p;$('news-x').textContent=u.x;
+  $('news-h').textContent=newsTitle(nw.length);$('news-p').textContent=u.p;$('news-x').textContent=u.x;
   $('news-l').innerHTML=nw.map(s=>`<li><a href="${esc(s.file)}" data-f="${esc(s.file)}"><span class="mod" aria-hidden="true">M${s.m}</span><span class="t"><b lang="de">${esc(s.title)}</b><small lang="de">Kapitel ${s.k}${s.topic?' · '+esc(s.topic):''}</small></span><span aria-hidden="true">→</span></a></li>`).join('');
   $('news-l').querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{markSeen();put('lastStory',a.dataset.f)}));
   d.showModal();
 }
+$('newsbtn').addEventListener('click',news);
 $('news-x').addEventListener('click',()=>$('news').close());
 $('news').addEventListener('close',markSeen);
 $('news').addEventListener('click',e=>{if(e.target===$('news'))$('news').close()}); // tap outside
@@ -658,7 +674,7 @@ $('news').addEventListener('click',e=>{if(e.target===$('news'))$('news').close()
 function show(){
   const has=!!L;
   $('start').hidden=has; $('app').hidden=!has;
-  if(has){renderApp();news()} else renderStart();
+  if(has) renderApp(); else renderStart();
 }
 
 $('tab-list').addEventListener('click',()=>tab('list'));
