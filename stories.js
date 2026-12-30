@@ -155,5 +155,31 @@ window.STORIES = [
    "es",
    "ru"
   ]
+ },
+ {
+  "file": "geschichten/K3M1-der-umweg.html",
+  "k": 3,
+  "m": 1,
+  "title": "Der Umweg",
+  "topic": "Zweiteilige Konnektoren",
+  "langs": [
+   "tr",
+   "en",
+   "es",
+   "ru"
+  ]
+ },
+ {
+  "file": "geschichten/K3M1-die-stimme-aus-dem-dritten-stock.html",
+  "k": 3,
+  "m": 1,
+  "title": "Die Stimme aus dem dritten Stock",
+  "topic": "Zweiteilige Konnektoren",
+  "langs": [
+   "tr",
+   "en",
+   "es",
+   "ru"
+  ]
  }
 ];
